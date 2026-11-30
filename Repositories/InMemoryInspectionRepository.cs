@@ -69,4 +69,61 @@ public class InMemoryInspectionRepository : IInspectionRepository
 
         return Task.CompletedTask;
     }
+
+    //////////////////NOTES////////////////////////
+    ///
+
+    // Temporarily stores notes in memory
+    private readonly List<Note> _notes = new();
+
+    public Task<List<Note>> GetNotesAsync(int inspectionId)
+    {
+        var notes = _notes
+            .Where(note => note.InspectionId == inspectionId)
+            .ToList();
+
+        return Task.FromResult(notes);
+    }
+
+    public Task AddNoteAsync(Note note)
+    {
+        note.Id = _notes.Count == 0
+            ? 1
+            : _notes.Max(item => item.Id) + 1;
+
+        note.CreatedOn = DateTime.Now;
+
+        _notes.Add(note);
+
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateNoteAsync(Note note)
+    {
+        var existingNote = _notes.FirstOrDefault(
+            item => item.Id == note.Id);
+
+        if (existingNote is not null)
+        {
+            existingNote.Content = note.Content;
+            existingNote.UpdatedOn = DateTime.Now;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteNoteAsync(int noteId)
+    {
+        var note = _notes.FirstOrDefault(
+            item => item.Id == noteId);
+
+        if (note is not null)
+        {
+            _notes.Remove(note);
+        }
+
+        return Task.CompletedTask;
+    }
+
+
 }

@@ -1,3 +1,4 @@
+
 using System.Windows.Input;
 using System.Diagnostics;
 
@@ -5,15 +6,32 @@ namespace EmployeeManagementMAUI.ViewModels.Commands;
 
 public sealed class AsyncRelayCommand : ICommand // sealed means other class can not inherit from this 
 {
-    private readonly Func<Task> _executeAsync; // stores reference 
+    private readonly Func<object?, Task> _executeAsync; // stores reference to the async method
     private readonly Func<bool>? _canExecute;
-    private readonly Action<Exception>? _onException; 
+    private readonly Action<Exception>? _onException;
     private bool _isExecuting; // to track currently running command
 
     public event EventHandler? CanExecuteChanged;// event // informs ui about availability
 
+    // Constructor for commands that do not need parameters.
     public AsyncRelayCommand(
         Func<Task> executeAsync,
+        Func<bool>? canExecute = null,
+        Action<Exception>? onException = null)
+    {
+        if (executeAsync is null)
+            throw new ArgumentNullException(nameof(executeAsync));
+
+        // Wraps the parameterless method so it works with the parameter-based implementation.
+        _executeAsync = _ => executeAsync();
+
+        _canExecute = canExecute;
+        _onException = onException;
+    }
+
+    // Constructor for commands that need a parameter.
+    public AsyncRelayCommand(
+        Func<object?, Task> executeAsync,
         Func<bool>? canExecute = null,
         Action<Exception>? onException = null)
     {
@@ -37,7 +55,7 @@ public sealed class AsyncRelayCommand : ICommand // sealed means other class can
 
         try
         {
-            await _executeAsync();
+            await _executeAsync(parameter);
         }
         catch (Exception ex)
         {

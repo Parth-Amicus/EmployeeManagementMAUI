@@ -101,6 +101,7 @@ public class InspectionListViewModel : BaseViewModel
         _repository = repository;
         _serviceProvider = serviceProvider;
 
+       
         // list which will notify the ui when items are added
         Inspections = new ObservableCollection<Inspection>();
 
@@ -217,4 +218,6 @@ public class InspectionListViewModel : BaseViewModel
 
         OnPropertyChanged(nameof(TodaysInspections));
     }
+
+    
 }

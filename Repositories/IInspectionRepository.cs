@@ -11,4 +11,10 @@ public interface IInspectionRepository
     Task AddAsync(Inspection inspection);
     Task UpdateAsync(Inspection inspection);
     Task DeleteAsync(int id);
+
+    // Note operations
+    Task<List<Note>> GetNotesAsync(int inspectionId);
+    Task AddNoteAsync(Note note);
+    Task UpdateNoteAsync(Note note);
+    Task DeleteNoteAsync(int noteId);
 }

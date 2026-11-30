@@ -23,7 +23,13 @@ public class SQLiteInspectionRepository : IInspectionRepository
         _database = new SQLiteAsyncConnection(databasePath);
 
         // Create the Inspections table if it doesn't already exist
-        _initializationTask = _database.CreateTableAsync<Inspection>();
+        _initializationTask = InitializeDatabaseAsync();
+    }
+    // Creates both database tables before repository operations begin.
+    private async Task InitializeDatabaseAsync()
+    {
+        await _database.CreateTableAsync<Inspection>();
+        await _database.CreateTableAsync<Note>();
     }
 
     public async Task<List<Inspection>> GetAllAsync()
@@ -62,4 +68,39 @@ public class SQLiteInspectionRepository : IInspectionRepository
 
         await _database.DeleteAsync<Inspection>(id);
     }
+
+    public async Task<List<Note>> GetNotesAsync(int inspectionId)
+    {
+        await _initializationTask;
+
+        return await _database.Table<Note>()
+            .Where(note => note.InspectionId == inspectionId)
+            .ToListAsync();
+    }
+
+    public async Task AddNoteAsync(Note note)
+    {
+        await _initializationTask;
+
+        note.CreatedOn = DateTime.Now;
+
+        await _database.InsertAsync(note);
+    }
+
+    public async Task UpdateNoteAsync(Note note)
+    {
+        await _initializationTask;
+
+        note.UpdatedOn = DateTime.Now;
+
+        await _database.UpdateAsync(note);
+    }
+
+    public async Task DeleteNoteAsync(int noteId)
+    {
+        await _initializationTask;
+
+        await _database.DeleteAsync<Note>(noteId);
+    }
+
 }

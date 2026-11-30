@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
+    x:Name="DetailPageRoot"
+    xmlns:models="clr-namespace:EmployeeManagementMAUI.Models"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:EmployeeManagementMAUI.ViewModels"
@@ -56,7 +58,7 @@
                            TextColor="{StaticResource TextSecondary}" />
 
                     <VerticalStackLayout Grid.Row="6" Spacing="{StaticResource SpacingSmall}">
-                        <Label Text="Notes"
+                        <Label Text="Existing Inspection Notes"
                                Style="{StaticResource InspectionTitleLabelStyle}" />
                         <Label Text="{Binding Inspection.Notes}"
                                FontSize="{StaticResource FontSizeBody}"
@@ -64,6 +66,82 @@
                     </VerticalStackLayout>
                 </Grid>
             </ContentView>
+
+            <!-- Add, edit and delete individual notes -->
+            <ContentView ControlTemplate="{StaticResource CardTemplate}"
+                         Padding="{StaticResource SpacingCard}"
+                         IsVisible="{Binding IsInspectionFound}">
+
+                <VerticalStackLayout Spacing="{StaticResource SpacingCard}">
+
+                    <Label Text="Manage Notes"
+                           Style="{StaticResource InspectionTitleLabelStyle}" />
+
+                    <Label Text="Write a new note or edit an existing one."
+                           FontSize="{StaticResource FontSizeSmall}"
+                           TextColor="{StaticResource TextSecondary}" />
+
+                    <Editor Text="{Binding NewNoteContent, Mode=TwoWay}"
+                            Placeholder="Enter your note here..."
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="100" />
+
+                    <Button Text="Save Note"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding SaveNoteCommand}" />
+
+                    <Button Text="Cancel Editing"
+                    Command="{Binding CancelEditNoteCommand}"
+                    IsVisible="{Binding IsEditing}" />
+                    
+                    <Label Text="Saved Notes"
+                           Style="{StaticResource InspectionTitleLabelStyle}" />
+
+                    <Label Text="No notes added yet."
+                           FontSize="{StaticResource FontSizeSmall}"
+                           TextColor="{StaticResource TextSecondary}"
+                           IsVisible="{Binding Notes.Count, Converter={StaticResource InverseBooleanConverter}}" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Notes}"
+                                         Spacing="{StaticResource SpacingSmall}">
+
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Note">
+                                <Border Padding="{StaticResource SpacingCard}"
+                                        Stroke="{StaticResource TextMuted}"
+                                        StrokeThickness="1">
+
+                                    <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+
+                                        <Label Text="{Binding Content}"
+                                               FontSize="{StaticResource FontSizeBody}" />
+
+                                        <Label Text="{Binding CreatedOn, StringFormat='Created: {0:dd MMM yyyy, hh:mm tt}'}"
+                                               FontSize="{StaticResource FontSizeSmall}"
+                                               TextColor="{StaticResource TextSecondary}" />
+
+                                        <HorizontalStackLayout Spacing="{StaticResource SpacingSmall}">
+
+                                            <Button Text="Edit"
+                                                     Command="{Binding Source={x:Reference DetailPageRoot}, Path=BindingContext.EditNoteCommand}"
+                                                     CommandParameter="{Binding .}" />
+
+                                            <Button Text="Delete"
+                                                     Command="{Binding Source={x:Reference DetailPageRoot}, Path=BindingContext.DeleteNoteCommand}"
+                                                     CommandParameter="{Binding .}" />
+
+                                        </HorizontalStackLayout>
+
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ContentView>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

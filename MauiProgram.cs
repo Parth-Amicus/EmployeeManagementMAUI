@@ -24,8 +24,10 @@ namespace EmployeeManagementMAUI
 
             // Register the selected inspection repository.
             // Change this one registration to switch implementations.
-            builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
 
+
+            //builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
+            builder.Services.AddSingleton<IInspectionRepository, SQLiteInspectionRepository>();
             // SQLite must be Singleton because it manages a shared database connection.
             // If registered as Transient, multiple connections and initialization tasks
             // could be created, increasing the risk of database locking and conflicts.
