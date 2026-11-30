@@ -5,10 +5,14 @@ using EmployeeManagementMAUI.Models;
 using EmployeeManagementMAUI.Repositories;
 using EmployeeManagementMAUI.ViewModels.Commands;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Storage;
 namespace EmployeeManagementMAUI.ViewModels;
 
 public class InspectionListViewModel : BaseViewModel
 {
+    private const string StatusFilterPreferenceKey = "inspection_status_filter";
+    private const string AllStatuses = "All";
+
     // holds the command 
     private AsyncRelayCommand? _loadInspectionsCommand; //initial load
     private AsyncRelayCommand? _refreshInspectionsCommand; // for pull to refresh
@@ -17,6 +21,7 @@ public class InspectionListViewModel : BaseViewModel
     private readonly IInspectionRepository _repository;
     private bool _hasSearchResults;
     private string _searchText = string.Empty;
+    private string _selectedStatusFilter = AllStatuses;
     private bool _isBusy; // tracks whether an operation is running
     private bool _isLoading; // controls initial loading indicator
     private bool _isRefreshing; // control pull refresh indicator
@@ -29,6 +34,24 @@ public class InspectionListViewModel : BaseViewModel
 
     public ObservableCollection<Inspection> TodaysInspections { get; set; } = new();
     public AsyncRelayCommand OpenNewInspectionCommand { get; }
+    public IReadOnlyList<string> StatusFilters { get; } =
+        new[] { AllStatuses, "Pending", "In Progress", "Completed" };
+
+    public string SelectedStatusFilter
+    {
+        get => _selectedStatusFilter;
+        set
+        {
+            if (!StatusFilters.Contains(value, StringComparer.Ordinal))
+                return;
+
+            if (SetProperty(ref _selectedStatusFilter, value))
+            {
+                Preferences.Set(StatusFilterPreferenceKey, value);
+                ApplySearchFilter();
+            }
+        }
+    }
 
     // Stores the text entered by the user
     public string SearchText
@@ -107,6 +130,11 @@ public class InspectionListViewModel : BaseViewModel
 
         FilteredInspections = new ObservableCollection<Inspection>();
 
+        var savedStatusFilter = Preferences.Get(StatusFilterPreferenceKey, AllStatuses);
+        _selectedStatusFilter = StatusFilters.Contains(savedStatusFilter, StringComparer.Ordinal)
+            ? savedStatusFilter
+            : AllStatuses;
+
         OpenNewInspectionCommand = new AsyncRelayCommand(OpenNewInspectionAsync);
 
         // Start the first load through the command pipeline so re-entry protection is used consistently.
@@ -180,11 +208,12 @@ public class InspectionListViewModel : BaseViewModel
 
         // Find inspections matching the search text
         var filteredItems = Inspections.Where(inspection =>
-            string.IsNullOrWhiteSpace(SearchText) ||
-            inspection.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
-            inspection.SiteName.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
-            inspection.InspectorName.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
-        );
+            (string.IsNullOrWhiteSpace(SearchText) ||
+             inspection.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+             inspection.SiteName.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+             inspection.InspectorName.Contains(SearchText, StringComparison.OrdinalIgnoreCase)) &&
+            (SelectedStatusFilter == AllStatuses ||
+             string.Equals(inspection.Status, SelectedStatusFilter, StringComparison.OrdinalIgnoreCase)));
 
         // Add matching inspections to the collection displayed by the UI
         foreach (var inspection in filteredItems)

@@ -2,6 +2,7 @@
 using System.Net.Mail;
 using System.Diagnostics;
 
+using EmployeeManagementMAUI.Services;
 using EmployeeManagementMAUI.ViewModels.Commands;
 
 namespace EmployeeManagementMAUI.ViewModels;
@@ -13,6 +14,9 @@ public class LoginViewModel : BaseViewModel
     private string _emailError = string.Empty;
     private string _passwordError = string.Empty;
     private string _loginMessage = string.Empty;
+    private bool _isCheckingSavedSession = true;
+    private bool _hasCheckedSavedSession;
+    private readonly IAuthenticationService _authenticationService;
 
     public string Email
     {
@@ -62,6 +66,12 @@ public class LoginViewModel : BaseViewModel
         set => SetProperty(ref _loginMessage, value);
     }
 
+    public bool IsCheckingSavedSession
+    {
+        get => _isCheckingSavedSession;
+        private set => SetProperty(ref _isCheckingSavedSession, value);
+    }
+
     // Login is enabled only when both fields contain valid values
     public bool IsLoginEnabled =>
         !string.IsNullOrWhiteSpace(Email) &&
@@ -71,12 +81,41 @@ public class LoginViewModel : BaseViewModel
 
     public AsyncRelayCommand LoginCommand { get; }
 
-    public LoginViewModel()
+    public LoginViewModel(IAuthenticationService authenticationService)
     {
+        _authenticationService = authenticationService;
         LoginCommand = new AsyncRelayCommand(
             LoginAsync,
             () => IsLoginEnabled,
             ex => LoginMessage = $"Login failed: {ex.Message}");
+    }
+
+    public async Task RestoreSavedSessionAsync()
+    {
+        if (_hasCheckedSavedSession)
+            return;
+
+        _hasCheckedSavedSession = true;
+
+        try
+        {
+            if (!await _authenticationService.TryRestoreSessionAsync())
+            {
+                IsCheckingSavedSession = false;
+                return;
+            }
+
+            if (Shell.Current is not AppShell appShell)
+                throw new InvalidOperationException("The application shell is unavailable.");
+
+            await appShell.NavigateToLastSelectedTabAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Auth] Session restore failed: {ex}");
+            LoginMessage = "Unable to restore your saved session. Please sign in.";
+            IsCheckingSavedSession = false;
+        }
     }
 
     private void ValidateEmail()
@@ -101,20 +140,18 @@ public class LoginViewModel : BaseViewModel
 
     private async Task LoginAsync()
     {
-        if (Email == "abc@abc.com" &&
-            Password == "12345678")
+        if (await _authenticationService.SignInAsync(Email, Password))
         {
             LoginMessage = "Login successful!";
             try
             {
-                // Navigate to Dashboard after successful login
-                if (Shell.Current is null) // provides access to current active shell
+                if (Shell.Current is not AppShell appShell)
                 {
                     LoginMessage = "Navigation unavailable right now. Please try again.";
                     return;
                 }
 
-                await Shell.Current.GoToAsync("//dashboard");
+                await appShell.NavigateToLastSelectedTabAsync();
             }
             catch (Exception ex)
             {

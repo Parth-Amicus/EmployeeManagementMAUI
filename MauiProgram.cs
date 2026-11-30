@@ -1,5 +1,6 @@
 ﻿
 using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.Services;
 using EmployeeManagementMAUI.ViewModels;
 using EmployeeManagementMAUI.Views;
 using Microsoft.Extensions.Logging;
@@ -28,6 +29,7 @@ namespace EmployeeManagementMAUI
 
             //builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
             builder.Services.AddSingleton<IInspectionRepository, SQLiteInspectionRepository>();
+            builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
             // SQLite must be Singleton because it manages a shared database connection.
             // If registered as Transient, multiple connections and initialization tasks
             // could be created, increasing the risk of database locking and conflicts.

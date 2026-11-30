@@ -8,11 +8,19 @@
     Title="Login"
     BackgroundColor="{StaticResource PageBackground}">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="{StaticResource SpacingPage}"
-            Spacing="{StaticResource SpacingMainContent}"
-            VerticalOptions="Center">
+    <Grid>
+        <ScrollView>
+            <ScrollView.Triggers>
+                <DataTrigger TargetType="ScrollView"
+                             Binding="{Binding IsCheckingSavedSession}"
+                             Value="True">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
+            </ScrollView.Triggers>
+            <VerticalStackLayout
+                Padding="{StaticResource SpacingPage}"
+                Spacing="{StaticResource SpacingMainContent}"
+                VerticalOptions="Center">
 
             <!-- Login heading -->
             <VerticalStackLayout
@@ -132,7 +140,22 @@
                 </VerticalStackLayout>
             </Border>
 
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout IsVisible="{Binding IsCheckingSavedSession}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="{StaticResource SpacingLarge}">
+            <ActivityIndicator IsRunning="{Binding IsCheckingSavedSession}"
+                               Color="{StaticResource Primary}"
+                               WidthRequest="48"
+                               HeightRequest="48" />
+            <Label Text="Signing you in..."
+                   FontSize="{StaticResource FontSizeBody}"
+                   TextColor="{StaticResource TextSecondary}"
+                   HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
-    </ScrollView>
+    </Grid>
 
 </ContentPage>

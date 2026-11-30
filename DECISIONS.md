@@ -41,3 +41,9 @@ The application currently uses `InMemoryInspectionRepository`.
 To switch to SQLite, we only need to change the `IInspectionRepository` registration in `MauiProgram.cs` to `SQLiteInspectionRepository`.
 
 The ViewModels depend on the interface rather than a concrete repository implementation. Therefore, they do not need to change when the implementation is switched.
+
+## 7. Preferences and Secure Storage
+
+`Preferences` stores the inspection list's selected status filter and the last selected Shell tab. These are non-sensitive display choices, so they can be restored across launches without placing them in the secure credential store.
+
+The current login is a local mock and does not issue an authentication token. After the existing credential check succeeds, the email and password are stored in MAUI `SecureStorage`; startup reads and revalidates them before restoring the signed-in route. A password must never be stored in `Preferences` because preferences are intended for ordinary settings, not secrets. When a real authentication backend is added, it should replace the stored password with a revocable token in `SecureStorage`.
