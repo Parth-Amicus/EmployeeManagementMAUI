@@ -2,9 +2,9 @@
 using System.Collections.ObjectModel;
 
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Services;
+using EmployeeManagementMAUI.Repositories;
 using EmployeeManagementMAUI.ViewModels.Commands;
-
+using Microsoft.Extensions.DependencyInjection;
 namespace EmployeeManagementMAUI.ViewModels;
 
 public class InspectionListViewModel : BaseViewModel
@@ -14,19 +14,20 @@ public class InspectionListViewModel : BaseViewModel
     private AsyncRelayCommand? _refreshInspectionsCommand; // for pull to refresh
 
     // Private fields
+    private readonly IInspectionRepository _repository;
     private bool _hasSearchResults;
     private string _searchText = string.Empty;
     private bool _isBusy; // tracks whether an operation is running
     private bool _isLoading; // controls initial loading indicator
     private bool _isRefreshing; // control pull refresh indicator
-
+    private readonly IServiceProvider _serviceProvider;
     // Holds all inspection records
     public ObservableCollection<Inspection> Inspections { get; set; }
 
     // Holds inspections matching the search text
     public ObservableCollection<Inspection> FilteredInspections { get; set; }
 
-    public ObservableCollection<Inspection> TodaysInspections { get; set; } = new ObservableCollection<Inspection>();
+    public ObservableCollection<Inspection> TodaysInspections { get; set; } = new();
     public AsyncRelayCommand OpenNewInspectionCommand { get; }
 
     // Stores the text entered by the user
@@ -51,6 +52,7 @@ public class InspectionListViewModel : BaseViewModel
                 OnPropertyChanged(nameof(ShowEmptyState));
         }
     }
+
     // Empty state appears only when loading is complete
     // and no matching inspections are available
     public bool ShowEmptyState => !IsBusy && !HasSearchResults;
@@ -92,21 +94,22 @@ public class InspectionListViewModel : BaseViewModel
             RefreshInspectionAsync,
             () => !IsBusy); // allows refreshing only when another command is not running
 
-    public InspectionListViewModel()
+    public InspectionListViewModel(
+        IInspectionRepository repository,
+        IServiceProvider serviceProvider)
     {
+        _repository = repository;
+        _serviceProvider = serviceProvider;
+
         // list which will notify the ui when items are added
-        Inspections = new ObservableCollection<Inspection>(); // firstly initialize the empty list because we want to add item after delay
+        Inspections = new ObservableCollection<Inspection>();
 
         FilteredInspections = new ObservableCollection<Inspection>();
 
+        OpenNewInspectionCommand = new AsyncRelayCommand(OpenNewInspectionAsync);
+
         // Start the first load through the command pipeline so re-entry protection is used consistently.
         LoadInspectionsCommand.Execute(null);
-
-        OpenNewInspectionCommand = new AsyncRelayCommand(OpenNewInspectionAsync);
-        RefreshInspections();
-
-
-        
     }
 
     public async Task LoadInspectionAsync()
@@ -121,15 +124,17 @@ public class InspectionListViewModel : BaseViewModel
 
             await Task.Delay(2000);
 
+            var inspections = await _repository.GetAllAsync();
+
             Inspections.Clear();
 
-            foreach (var inspection in InspectionService.GetInspections())
+            foreach (var inspection in inspections)
             {
-                Inspections.Add
-                    (inspection);
+                Inspections.Add(inspection);
             }
 
             ApplySearchFilter();
+            await RefreshInspectionsAsync();
         }
         finally
         {
@@ -148,16 +153,17 @@ public class InspectionListViewModel : BaseViewModel
             IsBusy = true;
             IsRefreshing = true;
 
-            await Task.Delay(2000);
+            var inspections = await _repository.GetAllAsync();
 
             Inspections.Clear();
 
-            foreach (var inspection in InspectionService.GetInspections())
+            foreach (var inspection in inspections)
             {
                 Inspections.Add(inspection);
             }
 
             ApplySearchFilter();
+            await RefreshInspectionsAsync();
         }
         finally
         {
@@ -193,15 +199,22 @@ public class InspectionListViewModel : BaseViewModel
     {
         if (Shell.Current is not null)
         {
-            await Shell.Current.Navigation.PushModalAsync(new Views.NewInspectionPage());
-        }
+            var newInspectionPage =
+                _serviceProvider.GetRequiredService<Views.NewInspectionPage>();
 
-        RefreshInspections();
+            await Shell.Current.Navigation.PushModalAsync(newInspectionPage);
+        }
     }
-    public void RefreshInspections()
+
+    public async Task RefreshInspectionsAsync()
     {
-        TodaysInspections = new ObservableCollection<Inspection>
-            (InspectionService.GetInspections().Where(inspection => inspection.ScheduledOn.Date == DateTime.Today).Take(3));
+        var inspections = await _repository.GetAllAsync();
+
+        TodaysInspections = new ObservableCollection<Inspection>(
+            inspections
+                .Where(inspection => inspection.ScheduledOn.Date == DateTime.Today)
+                .Take(3));
+
         OnPropertyChanged(nameof(TodaysInspections));
     }
 }

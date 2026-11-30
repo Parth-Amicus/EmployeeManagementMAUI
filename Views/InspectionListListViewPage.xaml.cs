@@ -5,11 +5,11 @@ namespace EmployeeManagementMAUI.Views;
 
 public partial class InspectionListListViewPage : ContentPage
 {
-    public InspectionListListViewPage()
+    public InspectionListListViewPage(InspectionListViewModel viewModel)
     {
         InitializeComponent();
 
         // Reuse the same Inspection List ViewModel
-        BindingContext = new InspectionListViewModel();
+        BindingContext = viewModel;
     }
 }

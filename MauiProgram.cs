@@ -1,4 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
+﻿
+using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.ViewModels;
+using EmployeeManagementMAUI.Views;
+using Microsoft.Extensions.Logging;
+
 // configure and start the app - DI registration
 namespace EmployeeManagementMAUI
 {
@@ -7,6 +12,7 @@ namespace EmployeeManagementMAUI
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
@@ -16,8 +22,37 @@ namespace EmployeeManagementMAUI
                     fonts.AddFont("Poppins-Bold.ttf", "PoppinsBold");
                 });
 
+            // Register the selected inspection repository.
+            // Change this one registration to switch implementations.
+            builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
+
+            // SQLite must be Singleton because it manages a shared database connection.
+            // If registered as Transient, multiple connections and initialization tasks
+            // could be created, increasing the risk of database locking and conflicts.
+            // To use SQLite, replace the InMemoryInspectionRepository registration above
+            // with: AddSingleton<IInspectionRepository, SQLiteInspectionRepository>().
+
+            // Register ViewModels
+            builder.Services.AddTransient<DashboardViewModel>();
+            builder.Services.AddTransient<InspectionListViewModel>();
+            builder.Services.AddTransient<NewInspectionViewModel>();
+            builder.Services.AddTransient<InspectionDetailViewModel>();
+            builder.Services.AddTransient<InspectorProfileViewModel>();
+            builder.Services.AddTransient<LoginViewModel>();
+
+            // Register Pages
+            builder.Services.AddTransient<DashboardPage>();
+            builder.Services.AddTransient<InspectionListPage>();
+            builder.Services.AddTransient<NewInspectionPage>();
+            builder.Services.AddTransient<InspectionDetailPage>();
+            builder.Services.AddTransient<InspectorProfilePage>();
+            builder.Services.AddTransient<LoginPage>();
+
+            // AppShell is shared for the lifetime of the application.
+            builder.Services.AddSingleton<AppShell>();
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();

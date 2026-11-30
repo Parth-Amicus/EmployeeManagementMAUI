@@ -1,13 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+using SQLite;
 
 namespace EmployeeManagementMAUI.Models
 {
-    public  class Inspection
+    [Table("Inspections")]
+    public class Inspection
     {
-        
-        public int Id { get; set; } 
+        [PrimaryKey, AutoIncrement]
+        public int Id { get; set; }
+
         public string Title { get; set; } = string.Empty;
         public string SiteName { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
@@ -15,6 +16,5 @@ namespace EmployeeManagementMAUI.Models
         public DateTime ScheduledOn { get; set; }
         public string InspectorName { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
-
     }
 }

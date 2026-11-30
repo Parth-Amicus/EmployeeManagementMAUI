@@ -1,12 +1,14 @@
+
 using EmployeeManagementMAUI.ViewModels;
 
 namespace EmployeeManagementMAUI.Views;
 
 public partial class InspectionDetailPage : ContentPage
 {
-    public InspectionDetailPage()
+    public InspectionDetailPage(InspectionDetailViewModel viewModel)
     {
         InitializeComponent();
-        BindingContext = new InspectionDetailViewModel();
+
+        BindingContext = viewModel;
     }
 }

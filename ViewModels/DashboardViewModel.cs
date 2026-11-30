@@ -1,9 +1,9 @@
 ﻿
 using System.Collections.ObjectModel;
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Services;
+using EmployeeManagementMAUI.Repositories;
 using EmployeeManagementMAUI.ViewModels.Commands;
-
+using Microsoft.Extensions.DependencyInjection;
 namespace EmployeeManagementMAUI.ViewModels;
 
 public class DashboardViewModel : BaseViewModel
@@ -14,21 +14,32 @@ public class DashboardViewModel : BaseViewModel
     public int InProgressInspections { get; set; } = 6;
     public int CompletedInspections { get; set; } = 10;
 
-    //  ObservableCollection is a collection that notifies the UI when items are added or removed
-    public ObservableCollection<Inspection> TodaysInspections { get; set; } = new ObservableCollection<Inspection>();
+    // ObservableCollection notifies the UI when items are added or removed
+    public ObservableCollection<Inspection> TodaysInspections { get; set; } = new();
 
     public AsyncRelayCommand OpenNewInspectionCommand { get; }
 
-    public DashboardViewModel()
+    private readonly IInspectionRepository _repository;
+    private readonly IServiceProvider _serviceProvider;
+    public DashboardViewModel(
+        IInspectionRepository repository,
+        IServiceProvider serviceProvider)
     {
+        _repository = repository;
+        _serviceProvider = serviceProvider;
+
         OpenNewInspectionCommand = new AsyncRelayCommand(OpenNewInspectionAsync);
-        RefreshInspections();
     }
 
-    public void RefreshInspections()
+    public async Task RefreshInspectionsAsync()
     {
-        TodaysInspections = new ObservableCollection<Inspection>
-            (InspectionService.GetInspections().Where(inspection => inspection.ScheduledOn.Date == DateTime.Today).Take(3));
+        var inspections = await _repository.GetAllAsync();
+
+        TodaysInspections = new ObservableCollection<Inspection>(
+            inspections
+                .Where(inspection => inspection.ScheduledOn.Date == DateTime.Today)
+                .Take(3));
+
         OnPropertyChanged(nameof(TodaysInspections));
     }
 
@@ -36,9 +47,10 @@ public class DashboardViewModel : BaseViewModel
     {
         if (Shell.Current is not null)
         {
-            await Shell.Current.Navigation.PushModalAsync(new Views.NewInspectionPage());
-        }
+            var newInspectionPage =
+                _serviceProvider.GetRequiredService<Views.NewInspectionPage>();
 
-        RefreshInspections();
+            await Shell.Current.Navigation.PushModalAsync(newInspectionPage);
+        }
     }
 }

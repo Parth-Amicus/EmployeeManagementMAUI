@@ -1,5 +1,6 @@
+
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Services;
+using EmployeeManagementMAUI.Repositories;
 using EmployeeManagementMAUI.ViewModels.Commands;
 
 namespace EmployeeManagementMAUI.ViewModels;
@@ -14,6 +15,8 @@ public class NewInspectionViewModel : BaseViewModel
     private DateTime _scheduledOn = DateTime.Today.AddHours(9);
     private string _notes = string.Empty;
     private string _validationMessage = string.Empty;
+
+    private readonly IInspectionRepository _repository;
 
     public string Title
     {
@@ -70,30 +73,32 @@ public class NewInspectionViewModel : BaseViewModel
         !string.IsNullOrWhiteSpace(Notes);
 
     public AsyncRelayCommand SaveCommand { get; }
+
     public event EventHandler<Inspection>? Saved;
 
-    public NewInspectionViewModel()
+    public NewInspectionViewModel(IInspectionRepository repository)
     {
+        _repository = repository;
         SaveCommand = new AsyncRelayCommand(SaveAsync);
     }
 
-    private Task SaveAsync()
+    private async Task SaveAsync()
     {
         ValidationMessage = string.Empty;
 
         if (string.IsNullOrWhiteSpace(Title))
         {
             ValidationMessage = "Title is required.";
-            return Task.CompletedTask;
+            return;
         }
 
         if (string.IsNullOrWhiteSpace(SiteName))
         {
             ValidationMessage = "Site name is required.";
-            return Task.CompletedTask;
+            return;
         }
 
-        var inspection = InspectionService.Add(new Inspection
+        var inspection = new Inspection
         {
             Title = Title.Trim(),
             SiteName = SiteName.Trim(),
@@ -102,9 +107,10 @@ public class NewInspectionViewModel : BaseViewModel
             Priority = Priority,
             ScheduledOn = ScheduledOn,
             Notes = Notes.Trim()
-        });
+        };
+
+        await _repository.AddAsync(inspection);
 
         Saved?.Invoke(this, inspection);
-        return Task.CompletedTask;
     }
 }

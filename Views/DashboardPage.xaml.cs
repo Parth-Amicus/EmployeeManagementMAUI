@@ -5,12 +5,23 @@ namespace EmployeeManagementMAUI.Views;
 
 public partial class DashboardPage : ContentPage
 {
-    public DashboardPage()
+    private readonly DashboardViewModel _viewModel;
+
+    public DashboardPage(DashboardViewModel viewModel)
     {
         InitializeComponent();
 
+        _viewModel = viewModel;
+
         // Connect the Dashboard ViewModel to the page
-        BindingContext = new DashboardViewModel();
+        BindingContext = _viewModel;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        await _viewModel.RefreshInspectionsAsync();
     }
 
     // ── Navigation handlers ──────────────────────────────────────────────────

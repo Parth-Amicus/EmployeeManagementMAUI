@@ -1,3 +1,4 @@
+
 using EmployeeManagementMAUI.ViewModels;
 
 namespace EmployeeManagementMAUI.Views;
@@ -6,11 +7,11 @@ public partial class NewInspectionPage : ContentPage
 {
     private readonly NewInspectionViewModel _viewModel;
 
-    public NewInspectionPage()
+    public NewInspectionPage(NewInspectionViewModel viewModel)
     {
         InitializeComponent();
 
-        _viewModel = new NewInspectionViewModel();
+        _viewModel = viewModel;
         _viewModel.Saved += OnSaved;
         BindingContext = _viewModel;
     }

@@ -10,25 +10,24 @@
     Title="EmployeeManagementMAUI">
 
     <ShellContent
-        Route="login"
-        ContentTemplate="{DataTemplate views:LoginPage}"
-        Shell.FlyoutItemIsVisible="False" />
+    x:Name="LoginShellContent"
+    Route="login"
+    Shell.FlyoutItemIsVisible="False" />
 
     <TabBar Route="main">
         <ShellContent
+            x:Name="DashboardShellContent"
             Title="Dashboard"
-            Route="dashboard"
-            ContentTemplate="{DataTemplate views:DashboardPage}" />
-
+            Route="dashboard" />
         <ShellContent
+            x:Name="InspectionsShellContent"
             Title="Inspections"
-            Route="inspections"
-            ContentTemplate="{DataTemplate views:InspectionListPage}" />
+            Route="inspections" />
 
         <ShellContent
+            x:Name="ProfileShellContent"
             Title="Profile"
-            Route="profile"
-            ContentTemplate="{DataTemplate views:InspectorProfilePage}" />
+            Route="profile" />
     </TabBar>
 
 </Shell>

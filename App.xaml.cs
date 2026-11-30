@@ -1,21 +1,29 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
+
 // application initialization and lifecycle 
 namespace EmployeeManagementMAUI
 {
     public partial class App : Application // App class inherited from the MAUI Application Class
     {
-        public App()
+        private readonly IServiceProvider _serviceProvider;
+
+        public App(IServiceProvider serviceProvider)
         {
             InitializeComponent(); // loads the xaml resources associated with app.xaml
+
+            _serviceProvider = serviceProvider;
         }
 
         protected override Window CreateWindow(IActivationState? activationState) // creates app window 
         {
-            var window = new Window(new AppShell()); //a window whose content is our navigation shell 
+            // Resolve AppShell through Dependency Injection.
+            var appShell = _serviceProvider.GetRequiredService<AppShell>();
 
-            window.Created += (sender, args) => //+= subscribe to event
+            var window = new Window(appShell); // a window whose content is our navigation shell 
+
+            window.Created += (sender, args) =>
             {
                 Debug.WriteLine("[Lifecycle] Window Created");
             };
@@ -29,22 +37,23 @@ namespace EmployeeManagementMAUI
             {
                 Debug.WriteLine("[Lifecycle] Window Deactivated");
             };
+
             window.Stopped += (sender, args) =>
             {
                 Debug.WriteLine("[Lifecycle] Window Stopped");
             };
+
             window.Resumed += (sender, args) =>
             {
                 Debug.WriteLine("[Lifecycle] Window Resumed");
             };
+
             window.Destroying += (sender, args) =>
             {
                 Debug.WriteLine("[Lifecycle] Window Destroying");
             };
+
             return window;
-
-
         }
     }
 }
-
