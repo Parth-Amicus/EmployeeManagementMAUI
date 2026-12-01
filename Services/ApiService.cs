@@ -184,9 +184,17 @@ namespace EmployeeManagementMAUI.Services
             return _mappingService.ToInspection(createdDto);
         }
 
-        // Updates an existing inspection. PUT is not automatically retried.
+       
+
         public async Task<Inspection> UpdateInspectionAsync(Inspection inspection)
         {
+           
+            if (string.IsNullOrWhiteSpace(inspection.ApiId))
+            {
+                throw new ApiException(
+                    "This inspection has not been created on the server yet.");
+            }
+
             var dto = _mappingService.ToDto(inspection);
             var json = JsonSerializer.Serialize(dto, _jsonOptions);
 
@@ -194,7 +202,8 @@ namespace EmployeeManagementMAUI.Services
                 json, Encoding.UTF8, "application/json");
 
             using var response = await SendWithoutRetryAsync(
-                () => _httpClient.PutAsync($"inspections/{inspection.Id}", content));
+                () => _httpClient.PutAsync(
+                    $"inspections/{inspection.ApiId}", content));
 
             var responseJson = await response.Content.ReadAsStringAsync();
 
@@ -204,5 +213,6 @@ namespace EmployeeManagementMAUI.Services
 
             return _mappingService.ToInspection(updatedDto);
         }
+
     }
 }

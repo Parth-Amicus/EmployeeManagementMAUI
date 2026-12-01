@@ -1,7 +1,7 @@
 {
   "inspections": [
     {
-      "id": 1,
+      "id": "1",
       "title": "Fire Safety Inspection",
       "siteName": "Ahmedabad Office",
       "status": "Pending",
@@ -11,7 +11,7 @@
       "notes": "Check fire extinguishers and emergency exits."
     },
     {
-      "id": 2,
+      "id": "2",
       "title": "Electrical Inspection",
       "siteName": "Surat Branch",
       "status": "In Progress",
@@ -21,7 +21,7 @@
       "notes": "Inspect electrical panels and wiring."
     },
     {
-      "id": 3,
+      "id": "3",
       "title": "Building Safety Inspection",
       "siteName": "Vadodara Office",
       "status": "Completed",
@@ -29,6 +29,67 @@
       "scheduledOn": "2026-12-07T09:00:00",
       "inspectorName": "Sarah Johnson",
       "notes": "Routine building safety check."
+    },
+    {
+      "Title": "offline test 1",
+      "SiteName": "abc",
+      "Status": "Pending",
+      "Priority": "High",
+      "ScheduledOn": "2026-12-01T09:00:00",
+      "InspectorName": "parth",
+      "Notes": "notes",
+      "id": "7580Q_IfA7M"
+    },
+    {
+      "Title": "offline test 1",
+      "SiteName": "abc",
+      "Status": "Pending",
+      "Priority": "High",
+      "ScheduledOn": "2026-12-01T09:00:00",
+      "InspectorName": "parth",
+      "Notes": "notes",
+      "id": "9hCx7vI8nMQ"
+    },
+    {
+      "Title": "offline test 2",
+      "SiteName": "abc",
+      "Status": "Completed",
+      "Priority": "Low",
+      "ScheduledOn": "2026-12-01T09:00:00",
+      "InspectorName": "",
+      "Notes": "",
+      "id": "N5NOvliHi1k"
+    },
+    {
+      "Title": "offline test 2",
+      "SiteName": "abc",
+      "Status": "Completed",
+      "Priority": "Low",
+      "ScheduledOn": "2026-12-01T09:00:00",
+      "InspectorName": "",
+      "Notes": "",
+      "id": "hC6CPL2ExBI"
+    },
+    {
+      "Title": "test 3",
+      "SiteName": "abx",
+      "Status": "Completed",
+      "Priority": "Medium",
+      "ScheduledOn": "2026-12-01T09:00:00",
+      "InspectorName": "qbc",
+      "Notes": "",
+      "id": "QdybuZlns8s"
+    },
+    {
+      "Title": "test 4",
+      "SiteName": "adb",
+      "Status": "Pending",
+      "Priority": "Medium",
+      "ScheduledOn": "2026-12-01T09:00:00",
+      "InspectorName": "",
+      "Notes": "",
+      "id": "-RMwZTdx7HQ"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

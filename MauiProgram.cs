@@ -54,6 +54,7 @@ namespace EmployeeManagementMAUI
             builder.Services.AddTransient<LoginPage>();
 
             builder.Services.AddSingleton<ConnectivityService>();
+            builder.Services.AddTransient<InspectionSyncService>();
             builder.Services.AddSingleton<InspectionMappingService>();
             // Register the mock REST API service
             builder.Services.AddHttpClient<IApiService, ApiService>(client =>

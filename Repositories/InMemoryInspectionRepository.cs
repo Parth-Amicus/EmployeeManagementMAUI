@@ -41,7 +41,7 @@ public class InMemoryInspectionRepository : IInspectionRepository
     {
         // Generate a new ID for the inspection
         inspection.Id = _inspections.Count == 0? 1: _inspections.Max(item => item.Id) + 1;
-
+        inspection.PendingSync = true;
         _inspections.Add(inspection);
         
         return Task.CompletedTask;
@@ -54,6 +54,8 @@ public class InMemoryInspectionRepository : IInspectionRepository
 
         if (existingInspection is not null)
         {
+            existingInspection.ApiId = inspection.ApiId;
+            existingInspection.PendingSync = true;
             existingInspection.Title = inspection.Title;
             existingInspection.SiteName = inspection.SiteName;
             existingInspection.Status = inspection.Status;
@@ -132,6 +134,59 @@ public class InMemoryInspectionRepository : IInspectionRepository
 
         return Task.CompletedTask;
     }
+    public Task<List<Inspection>> GetPendingSyncAsync()
+    {
+        var pendingInspections = _inspections
+            .Where(inspection => inspection.PendingSync)
+            .ToList();
 
+        return Task.FromResult(pendingInspections);
+    }
+    public Task MarkAsSyncedAsync(Inspection inspection)
+    {
+        var existingInspection = _inspections.FirstOrDefault(
+            item => item.Id == inspection.Id);
 
+        if (existingInspection is not null)
+        {
+            existingInspection.ApiId = inspection.ApiId;
+            existingInspection.PendingSync = false;
+        }
+
+        return Task.CompletedTask;
+    }
+    public Task MergeFromApiAsync(
+    IReadOnlyCollection<Inspection> apiInspections)
+    {
+        foreach (var apiInspection in apiInspections)
+        {
+            if (string.IsNullOrWhiteSpace(apiInspection.ApiId))
+                continue;
+
+            var existingInspection = _inspections.FirstOrDefault(
+                item => item.ApiId == apiInspection.ApiId);
+
+            if (existingInspection is null)
+            {
+                apiInspection.Id = _inspections.Count == 0
+                    ? 1
+                    : _inspections.Max(item => item.Id) + 1;
+
+                apiInspection.PendingSync = false;
+
+                _inspections.Add(apiInspection);
+            }
+            else if (!existingInspection.PendingSync)
+            {
+                // Update existing inspection without changing its local ID.
+                apiInspection.Id = existingInspection.Id;
+                apiInspection.PendingSync = false;
+
+                var index = _inspections.IndexOf(existingInspection);
+                _inspections[index] = apiInspection;
+            }
+        }
+
+        return Task.CompletedTask;
+    }
 }

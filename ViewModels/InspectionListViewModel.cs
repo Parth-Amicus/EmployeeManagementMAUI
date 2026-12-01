@@ -31,6 +31,9 @@ public class InspectionListViewModel : BaseViewModel
     private bool _isRefreshing; // control pull refresh indicator
     private readonly IServiceProvider _serviceProvider;
     private readonly ConnectivityService _connectivityService;
+    private readonly IApiService _apiService;
+    private readonly InspectionSyncService _syncService;
+
     // Holds all inspection records
     public ObservableCollection<Inspection> Inspections { get; set; }
 
@@ -135,12 +138,16 @@ public class InspectionListViewModel : BaseViewModel
     }
 
     public InspectionListViewModel(
+        InspectionSyncService syncService,
         ConnectivityService connectivityService,
+        IApiService apiService,
         IInspectionRepository repository,
         InspectionBackupService backupService,
         IServiceProvider serviceProvider)
     {
+        _syncService = syncService;
         _repository = repository;
+        _apiService = apiService;
         _backupService = backupService;
         _serviceProvider = serviceProvider;
         _connectivityService = connectivityService;
@@ -186,8 +193,7 @@ public class InspectionListViewModel : BaseViewModel
             IsBusy = true;
             IsLoading = true;
 
-            await Task.Delay(2000);
-
+            // Load locally stored inspections first.
             var inspections = await _repository.GetAllAsync();
 
             Inspections.Clear();
@@ -199,11 +205,61 @@ public class InspectionListViewModel : BaseViewModel
 
             ApplySearchFilter();
             await RefreshInspectionsAsync();
+
+            // Refresh data from the API in the background
+            _ = RefreshFromApiAsync();
         }
         finally
         {
             IsLoading = false;
             IsBusy = false;
+        }
+    }
+    private async Task RefreshFromApiAsync()
+    {
+        // Do not call the API when there is no internet connection.
+        if (!_connectivityService.IsOnline)
+            return;
+
+        try
+        {
+            // Fetch the latest inspections from the API.
+            var apiInspections = await _apiService.GetInspectionsAsync();
+
+            // Merge API data into SQLite without overwriting pending local changes.
+            await _repository.MergeFromApiAsync(apiInspections);
+
+            // Read the updated data from SQLite.
+            var latestInspections = await _repository.GetAllAsync();
+
+            // Update the UI with the latest local data.
+            Inspections.Clear();
+
+            foreach (var inspection in latestInspections)
+            {
+                Inspections.Add(inspection);
+            }
+
+            ApplySearchFilter();
+            await RefreshInspectionsAsync();
+            // Send any locally saved changes that are waiting to sync
+            await _syncService.SyncPendingInspectionsAsync();
+            // Reload SQLite to reflect synchronization changes.
+            var syncedInspections = await _repository.GetAllAsync();
+
+            Inspections.Clear();
+
+            foreach (var inspection in syncedInspections)
+            {
+                Inspections.Add(inspection);
+            }
+
+            ApplySearchFilter();
+            await RefreshInspectionsAsync();
+        }
+        catch (ApiException)
+        {
+            // Keep displaying SQLite data if the API refresh fails.
         }
     }
 
@@ -217,6 +273,7 @@ public class InspectionListViewModel : BaseViewModel
             IsBusy = true;
             IsRefreshing = true;
 
+            // Load local data first.
             var inspections = await _repository.GetAllAsync();
 
             Inspections.Clear();
@@ -228,6 +285,9 @@ public class InspectionListViewModel : BaseViewModel
 
             ApplySearchFilter();
             await RefreshInspectionsAsync();
+
+            // Fetch and merge the latest API data.
+            await RefreshFromApiAsync();
         }
         finally
         {

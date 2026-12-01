@@ -63,14 +63,15 @@ public class SQLiteInspectionRepository : IInspectionRepository
     public async Task AddAsync(Inspection inspection)
     {
         await _initializationTask;
-
+        // Mark the new inspection for synchronization
+        inspection.PendingSync = true;
         await _database.InsertAsync(inspection);
     }
 
     public async Task UpdateAsync(Inspection inspection)
     {
         await _initializationTask;
-
+        inspection.PendingSync = true;
         await _database.UpdateAsync(inspection);
     }
 
@@ -113,6 +114,64 @@ public class SQLiteInspectionRepository : IInspectionRepository
         await _initializationTask;
 
         await _database.DeleteAsync<Note>(noteId);
+    }
+
+    public async Task<List<Inspection>> GetPendingSyncAsync()
+    {
+        await _initializationTask;
+
+        return await _database.Table<Inspection>()
+            .Where(inspection => inspection.PendingSync)
+            .ToListAsync();
+    }
+
+    public async Task MarkAsSyncedAsync(Inspection inspection)
+    {
+        await _initializationTask;
+
+        // Update SQLite without marking the inspection pending again
+        inspection.PendingSync = false;
+
+        await _database.UpdateAsync(inspection);
+    }
+
+    public async Task MergeFromApiAsync(
+        IReadOnlyCollection<Inspection> apiInspections)
+    {
+        await _initializationTask;
+
+        await _database.RunInTransactionAsync(connection =>
+        {
+            foreach (var apiInspection in apiInspections)
+            {
+                // Ignore records without a remote ID.
+                if (string.IsNullOrWhiteSpace(apiInspection.ApiId))
+                    continue;
+
+                // Find the corresponding local inspection.
+                var localInspection = connection.Table<Inspection>()
+                    .FirstOrDefault(x => x.ApiId == apiInspection.ApiId);
+
+                if (localInspection == null)
+                {
+                    // This inspection exists remotely but not locally.
+                    apiInspection.Id = 0;
+                    apiInspection.PendingSync = false;
+
+                    connection.Insert(apiInspection);
+                }
+                else if (!localInspection.PendingSync)
+                {
+                    // Update local data without changing its SQLite ID.
+                    apiInspection.Id = localInspection.Id;
+                    apiInspection.PendingSync = false;
+
+                    connection.Update(apiInspection);
+                }
+
+                // If PendingSync is true, preserve the local changes.
+            }
+        });
     }
 
 }

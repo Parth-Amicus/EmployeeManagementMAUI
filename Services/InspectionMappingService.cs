@@ -10,7 +10,9 @@ namespace EmployeeManagementMAUI.Services
         {
             return new Inspection
             {
-                Id = int.TryParse(dto.Id, out var id) ? id : 0,
+                // Keep the remote API ID separate from the SQLite ID
+                ApiId = dto.Id,
+
                 Title = dto.Title,
                 SiteName = dto.SiteName,
                 Status = dto.Status,
@@ -26,7 +28,7 @@ namespace EmployeeManagementMAUI.Services
         {
             return new InspectionDto
             {
-                Id = inspection.Id.ToString(),
+                Id = inspection.ApiId,
                 Title = inspection.Title,
                 SiteName = inspection.SiteName,
                 Status = inspection.Status,

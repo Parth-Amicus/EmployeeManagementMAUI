@@ -1,10 +1,11 @@
-﻿
+﻿using System.Text.Json.Serialization;
 namespace EmployeeManagementMAUI.Models
 {
     // Represents inspection data exchanged with the REST API
     public class InspectionDto
     {
-        public string Id { get; set; } = string.Empty;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string SiteName { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
