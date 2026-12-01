@@ -53,6 +53,19 @@ namespace EmployeeManagementMAUI
             builder.Services.AddTransient<InspectorProfilePage>();
             builder.Services.AddTransient<LoginPage>();
 
+
+            // Register the mock REST API service.
+            builder.Services.AddHttpClient<IApiService, ApiService>(client =>
+            {
+#if ANDROID
+                client.BaseAddress = new Uri("http://10.0.2.2:3000/");
+#else
+    client.BaseAddress = new Uri("http://localhost:3000/");
+#endif
+
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+
             // AppShell is shared for the lifetime of the application.
             builder.Services.AddSingleton<AppShell>();
 

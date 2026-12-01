@@ -47,3 +47,46 @@ The ViewModels depend on the interface rather than a concrete repository impleme
 `Preferences` stores the inspection list's selected status filter and the last selected Shell tab. These are non-sensitive display choices, so they can be restored across launches without placing them in the secure credential store.
 
 The current login is a local mock and does not issue an authentication token. After the existing credential check succeeds, the email and password are stored in MAUI `SecureStorage`; startup reads and revalidates them before restoring the signed-in route. A password must never be stored in `Preferences` because preferences are intended for ordinary settings, not secrets. When a real authentication backend is added, it should replace the stored password with a revocable token in `SecureStorage`.
+
+
+
+## Mock REST API Configuration
+
+### Tool Used
+We used json-server to create a mock REST API for inspection data.
+
+The API uses the `db.json` file as its data source and runs on port 3000.
+
+### API Base URLs
+
+- Windows: `http://localhost:3000/`
+- Android Emulator: `http://10.0.2.2:3000/`
+
+### Android Emulator Localhost Issue
+
+Initially, we might expect `localhost` to work from the Android Emulator. However, localhost refers to the device itself.
+Since the mock REST API is running on the Windows host machine, the Android Emulator cannot access it using `localhost`.
+
+### Solution
+
+We used:
+
+`http://10.0.2.2:3000/`
+
+The address `10.0.2.2` is a special alias provided by the standard Android Emulator. It allows the emulator to access the host computer's loopback interface.
+
+We also started json-server using:
+
+`npx json-server db.json --host 0.0.0.0 --port 3000`
+
+The `--host 0.0.0.0` option allows the server to listen on its network interfaces.
+
+### Android HTTP Configuration
+
+For local development, we enabled cleartext HTTP traffic using:
+
+`android:usesCleartextTraffic="true"`
+
+We also configured Internet permission in AndroidManifest.xml.
+
+For production applications, HTTPS should be used instead.
