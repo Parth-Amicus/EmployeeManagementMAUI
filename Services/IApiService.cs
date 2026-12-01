@@ -9,5 +9,5 @@ public interface IApiService
     Task<Inspection?> GetInspectionByIdAsync(int id);
     Task<Inspection> CreateInspectionAsync(Inspection inspection);
     Task<Inspection> UpdateInspectionAsync(Inspection inspection);
-    Task DeleteInspectionAsync(int id);
+   // Task DeleteInspectionAsync(int id);
 }
