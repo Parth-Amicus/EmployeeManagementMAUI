@@ -179,7 +179,7 @@ public class InspectionListViewModel : BaseViewModel
             ImportInspectionsAsync,
             () => !IsBusy);
 
-        // Start the first load through the command pipeline so re-entry protection is used consistently.
+        // Start the first load through the command pipeline so re-entry protection is used consistently
         LoadInspectionsCommand.Execute(null);
     }
 
@@ -217,7 +217,7 @@ public class InspectionListViewModel : BaseViewModel
     }
     private async Task RefreshFromApiAsync()
     {
-        // Do not call the API when there is no internet connection.
+        // Do not call the API when there is no internet connection
         if (!_connectivityService.IsOnline)
             return;
 
@@ -226,7 +226,7 @@ public class InspectionListViewModel : BaseViewModel
             // Fetch the latest inspections from the API.
             var apiInspections = await _apiService.GetInspectionsAsync();
 
-            // Merge API data into SQLite without overwriting pending local changes.
+            // Merge API data into SQLite without overwriting pending local changes
             await _repository.MergeFromApiAsync(apiInspections);
 
             // Read the updated data from SQLite.
@@ -244,7 +244,7 @@ public class InspectionListViewModel : BaseViewModel
             await RefreshInspectionsAsync();
             // Send any locally saved changes that are waiting to sync
             await _syncService.SyncPendingInspectionsAsync();
-            // Reload SQLite to reflect synchronization changes.
+            // Reload SQLite to reflect synchronization changes
             var syncedInspections = await _repository.GetAllAsync();
 
             Inspections.Clear();
@@ -259,7 +259,7 @@ public class InspectionListViewModel : BaseViewModel
         }
         catch (ApiException)
         {
-            // Keep displaying SQLite data if the API refresh fails.
+            // Keep displaying SQLite data if the API refresh fails
         }
     }
 
@@ -286,7 +286,7 @@ public class InspectionListViewModel : BaseViewModel
             ApplySearchFilter();
             await RefreshInspectionsAsync();
 
-            // Fetch and merge the latest API data.
+            // Fetch and merge the latest API data
             await RefreshFromApiAsync();
         }
         finally

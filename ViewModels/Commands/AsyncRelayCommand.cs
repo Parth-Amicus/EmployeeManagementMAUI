@@ -22,7 +22,7 @@ public sealed class AsyncRelayCommand : ICommand // sealed means other class can
         if (executeAsync is null)
             throw new ArgumentNullException(nameof(executeAsync));
 
-        // Wraps the parameterless method so it works with the parameter-based implementation.
+        // Wraps the parameterless method so it works with the parameter-based implementation
         _executeAsync = _ => executeAsync();
 
         _canExecute = canExecute;

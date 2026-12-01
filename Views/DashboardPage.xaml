@@ -15,17 +15,17 @@
         GRID SIZING EXPLANATION:
 
         Rows:
-        64  = Absolute size. Reserves a fixed 64-unit area for the heading.
-        *   = Star size. Takes all remaining available vertical space.
+        64  = Absolute size. Reserves a fixed 64-unit area for the heading
+        *   = Star size. Takes all remaining available vertical space
 
         Columns:
-        20  = Absolute size. Provides a fixed 20-unit left margin.
-        *   = Star size. Takes the remaining width for page content.
-        20  = Absolute size. Provides a fixed 20-unit right margin.
+        20  = Absolute size. Provides a fixed 20-unit left margin
+        *   = Star size. Takes the remaining width for page content
+        20  = Absolute size. Provides a fixed 20-unit right margin
 
         Auto is used in the summary cards below:
-        Auto adjusts each row or column to fit its content.
-        This prevents the card content from receiving unnecessary fixed space.
+        Auto adjusts each row or column to fit its content
+        This prevents the card content from receiving unnecessary fixed space
     -->
 
     <Grid>
@@ -51,11 +51,7 @@
                    Style="{StaticResource PageTitleLabelStyle}"
                    VerticalOptions="Center" />
 
-            <!--
-                Profile icon button — tinted circle with a person-silhouette Path.
-                Tapped event is handled in DashboardPage.xaml.cs and pushes
-                InspectorProfilePage onto the Shell navigation stack.
-            -->
+          
 
 
             <Border Grid.Column="2"

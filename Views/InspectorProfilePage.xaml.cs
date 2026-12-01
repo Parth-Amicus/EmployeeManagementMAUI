@@ -9,7 +9,7 @@ public partial class InspectorProfilePage : ContentPage
     {
         InitializeComponent();
 
-        // Connect the ViewModel to the View.
+        // Connect the ViewModel to the View
         BindingContext = viewModel;
     }
 }

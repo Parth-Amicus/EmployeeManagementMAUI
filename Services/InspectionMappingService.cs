@@ -23,7 +23,7 @@ namespace EmployeeManagementMAUI.Services
             };
         }
 
-        // Converts the app's Inspection model into an API DTO.
+        // Converts the app's Inspection model into an API DTO
         public InspectionDto ToDto(Inspection inspection)
         {
             return new InspectionDto

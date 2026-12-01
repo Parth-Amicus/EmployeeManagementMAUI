@@ -47,7 +47,7 @@ public class InspectionDetailViewModel : BaseViewModel
 
     public bool IsInspectionFound => Inspection is not null;
 
-    // Holds all notes belonging to the current inspection.
+    // Holds all notes belonging to the current inspection
     public ObservableCollection<Note> Notes { get; } = new();
 
     public string NewNoteContent
@@ -85,7 +85,7 @@ public class InspectionDetailViewModel : BaseViewModel
         CancelEditNoteCommand = new AsyncRelayCommand(CancelEditNoteAsync);
     }
 
-    // Loads the selected inspection and its notes.
+    // Loads the selected inspection and its notes
     private async Task LoadInspectionAsync(string inspectionId)
     {
         ResetNoteEditor();

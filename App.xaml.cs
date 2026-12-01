@@ -20,7 +20,7 @@ namespace EmployeeManagementMAUI
             var connectivityService = _serviceProvider
     .GetRequiredService<ConnectivityService>();
 
-            // Start synchronization whenever internet connectivity returns.
+            // Start synchronization whenever internet connectivity returns
             connectivityService.NetworkStatusChanged += isOnline =>
             {
                 if (isOnline)
@@ -29,7 +29,7 @@ namespace EmployeeManagementMAUI
                 }
             };
 
-            // Also synchronize when the app starts with internet available.
+            // Also synchronize when the app starts with internet available
             if (connectivityService.IsOnline)
             {
                 _ = SyncPendingInspectionsAsync();

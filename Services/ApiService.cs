@@ -26,9 +26,9 @@ namespace EmployeeManagementMAUI.Services
             _mappingService = mappingService;
         }
 
-        // Sends GET requests with one retry for temporary failures.
+        // Sends GET requests with one retry for temporary failures
 
-        // Sends GET requests with one retry for temporary failures.
+        // Sends GET requests with one retry for temporary failures
         private async Task<HttpResponseMessage> SendGetAsync(
             string url,
             bool allowNotFound = false)
@@ -39,20 +39,20 @@ namespace EmployeeManagementMAUI.Services
                 {
                     var response = await _httpClient.GetAsync(url);
 
-                    // Return successful responses without disposing them.
+                    // Return successful responses without disposing them
                     if (response.IsSuccessStatusCode)
                     {
                         return response;
                     }
 
-                    // Allow 404 when the caller expects a missing inspection.
+                    // Allow 404 when the caller expects a missing inspection
                     if (response.StatusCode == HttpStatusCode.NotFound &&
                         allowNotFound)
                     {
                         return response;
                     }
 
-                    // Client errors (4xx) should not be retried.
+                    // Client errors (4xx) should not be retried
                     if ((int)response.StatusCode >= 400 &&
                         (int)response.StatusCode < 500)
                     {
@@ -61,7 +61,7 @@ namespace EmployeeManagementMAUI.Services
                         throw exception;
                     }
 
-                    // Retry server errors (5xx) once.
+                    // Retry server errors (5xx) once
                     response.Dispose();
 
                     if (attempt == 2)
@@ -92,7 +92,7 @@ namespace EmployeeManagementMAUI.Services
                     }
                 }
 
-                // Wait before retrying.
+                // Wait before retrying
                 if (attempt < 2)
                 {
                     await Task.Delay(1000);
@@ -104,7 +104,7 @@ namespace EmployeeManagementMAUI.Services
         }
 
 
-        // Sends POST and PUT requests without automatic retry.
+        // Sends POST and PUT requests without automatic retry
         private async Task<HttpResponseMessage> SendWithoutRetryAsync(
             Func<Task<HttpResponseMessage>> request)
         {
@@ -139,7 +139,7 @@ namespace EmployeeManagementMAUI.Services
             }
         }
 
-        // Creates friendly messages based on HTTP status codes.
+        // Creates friendly messages based on HTTP status codes
         private static ApiException CreateApiException(HttpStatusCode statusCode)
         {
             if ((int)statusCode >= 400 && (int)statusCode < 500)
@@ -152,7 +152,7 @@ namespace EmployeeManagementMAUI.Services
                 "Something went wrong on the server. Please try again later.");
         }
 
-        // Gets all inspections from the API.
+        // Gets all inspections from the API
         public async Task<List<Inspection>> GetInspectionsAsync()
         {
             using var response = await SendGetAsync("inspections");
@@ -167,7 +167,7 @@ namespace EmployeeManagementMAUI.Services
                 .ToList();
         }
 
-        // Gets a single inspection using its ID.
+        // Gets a single inspection using its ID
         public async Task<Inspection?> GetInspectionByIdAsync(int id)
         {
             using var response = await SendGetAsync($"inspections/{id}", allowNotFound: true);
@@ -183,7 +183,7 @@ namespace EmployeeManagementMAUI.Services
             return dto == null ? null : _mappingService.ToInspection(dto);
         }
 
-        // Creates a new inspection. POST is not automatically retried.
+        // Creates a new inspection. POST is not automatically retried
         public async Task<Inspection> CreateInspectionAsync(Inspection inspection)
         {
             var dto = _mappingService.ToDto(inspection);

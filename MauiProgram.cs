@@ -23,19 +23,18 @@ namespace EmployeeManagementMAUI
                     fonts.AddFont("Poppins-Bold.ttf", "PoppinsBold");
                 });
 
-            // Register the selected inspection repository.
-            // Change this one registration to switch implementations.
+        
 
 
             //builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
             builder.Services.AddSingleton<IInspectionRepository, SQLiteInspectionRepository>();
             builder.Services.AddSingleton<InspectionBackupService>();
             builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
-            // SQLite must be Singleton because it manages a shared database connection.
+            // SQLite must be Singleton because it manages a shared database connection
             // If registered as Transient, multiple connections and initialization tasks
-            // could be created, increasing the risk of database locking and conflicts.
+            // could be created, increasing the risk of database locking and conflicts
             // To use SQLite, replace the InMemoryInspectionRepository registration above
-            // with: AddSingleton<IInspectionRepository, SQLiteInspectionRepository>().
+            // with: AddSingleton<IInspectionRepository, SQLiteInspectionRepository>()
 
             // Register ViewModels
             builder.Services.AddTransient<DashboardViewModel>();
@@ -68,7 +67,7 @@ namespace EmployeeManagementMAUI
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
-            // AppShell is shared for the lifetime of the application.
+            // AppShell is shared for the lifetime of the application
             builder.Services.AddSingleton<AppShell>();
 
 #if DEBUG
