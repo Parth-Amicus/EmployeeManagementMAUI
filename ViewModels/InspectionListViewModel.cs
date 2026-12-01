@@ -30,6 +30,7 @@ public class InspectionListViewModel : BaseViewModel
     private bool _isLoading; // controls initial loading indicator
     private bool _isRefreshing; // control pull refresh indicator
     private readonly IServiceProvider _serviceProvider;
+    private readonly ConnectivityService _connectivityService;
     // Holds all inspection records
     public ObservableCollection<Inspection> Inspections { get; set; }
 
@@ -125,7 +126,16 @@ public class InspectionListViewModel : BaseViewModel
             RefreshInspectionAsync,
             () => !IsBusy); // allows refreshing only when another command is not running
 
+    private bool _isOffline;
+
+    public bool IsOffline
+    {
+        get => _isOffline;
+        set => SetProperty(ref _isOffline, value);
+    }
+
     public InspectionListViewModel(
+        ConnectivityService connectivityService,
         IInspectionRepository repository,
         InspectionBackupService backupService,
         IServiceProvider serviceProvider)
@@ -133,8 +143,17 @@ public class InspectionListViewModel : BaseViewModel
         _repository = repository;
         _backupService = backupService;
         _serviceProvider = serviceProvider;
+        _connectivityService = connectivityService;
 
-       
+        IsOffline = !_connectivityService.IsOnline;
+
+        _connectivityService.NetworkStatusChanged += isOnline =>
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                IsOffline = !isOnline;
+            });
+        };
         // list which will notify the ui when items are added
         Inspections = new ObservableCollection<Inspection>();
 

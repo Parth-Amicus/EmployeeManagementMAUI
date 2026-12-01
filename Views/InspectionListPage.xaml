@@ -26,6 +26,20 @@
 
         <VerticalStackLayout Grid.Row="0"
                              Spacing="{StaticResource SpacingLarge}">
+            <Border
+                IsVisible="{Binding IsOffline}"
+                BackgroundColor="{StaticResource OfflineBannerBackground}"
+                StrokeThickness="0"
+                Padding="12"
+                Margin="16,8">
+
+                <Label
+                Text="You are offline! Some features may be unavailable"
+                TextColor="{StaticResource OfflineBannerText}"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="Center" />
+
+            </Border>
 
             <Grid ColumnDefinitions="*,Auto"
                   VerticalOptions="Center">

@@ -62,6 +62,9 @@
             <Color x:Key="PriorityLowBackground">#DCFCE7</Color>
             <Color x:Key="PriorityLowText">#15803D</Color>
 
+            <Color x:Key="OfflineBannerBackground">#FEE2E2</Color>
+            <Color x:Key="OfflineBannerText">#991B1B</Color>
+
             <!-- FONT SIZES -->
             
             <x:Double x:Key="FontSizeCaption">12</x:Double>
