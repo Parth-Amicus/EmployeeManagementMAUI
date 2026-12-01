@@ -1,6 +1,6 @@
 ﻿
 using EmployeeManagementMAUI.Repositories;
-
+using System.Diagnostics;
 namespace EmployeeManagementMAUI.Services;
 
 public class InspectionSyncService
@@ -17,14 +17,24 @@ public class InspectionSyncService
         _apiService = apiService;
     }
 
+
     public async Task SyncPendingInspectionsAsync()
     {
-        // Allow only one synchronization operation at a time.
+#if ANDROID
+        Android.Util.Log.Info("InspectionSync", "Synchronization started.");
+#endif
+
         await _syncLock.WaitAsync();
 
         try
         {
             var pendingInspections = await _repository.GetPendingSyncAsync();
+
+#if ANDROID
+            Android.Util.Log.Info(
+                "InspectionSync",
+                $"Pending inspections found: {pendingInspections.Count}");
+#endif
 
             foreach (var inspection in pendingInspections)
             {
@@ -44,14 +54,21 @@ public class InspectionSyncService
 
                     await _repository.MarkAsSyncedAsync(inspection);
 
-                    System.Diagnostics.Debug.WriteLine(
+#if ANDROID
+                    Android.Util.Log.Info(
+                        "InspectionSync",
                         $"[SYNC SUCCESS] Local ID: {inspection.Id}, " +
                         $"API ID: {inspection.ApiId}, " +
                         $"PendingSync: {inspection.PendingSync}");
+#endif
                 }
-                catch (ApiException)
+                catch (ApiException ex)
                 {
-                    // Keep the inspection pending if synchronization fails.
+#if ANDROID
+                    Android.Util.Log.Error(
+                        "InspectionSync",
+                        $"[SYNC FAILED] Local ID: {inspection.Id}, Error: {ex.Message}");
+#endif
                 }
             }
         }
@@ -60,4 +77,5 @@ public class InspectionSyncService
             _syncLock.Release();
         }
     }
+
 }

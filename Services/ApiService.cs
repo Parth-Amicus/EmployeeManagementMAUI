@@ -27,7 +27,11 @@ namespace EmployeeManagementMAUI.Services
         }
 
         // Sends GET requests with one retry for temporary failures.
-        private async Task<HttpResponseMessage> SendGetAsync(string url ,bool allowNotFound = false)
+
+        // Sends GET requests with one retry for temporary failures.
+        private async Task<HttpResponseMessage> SendGetAsync(
+            string url,
+            bool allowNotFound = false)
         {
             for (int attempt = 1; attempt <= 2; attempt++)
             {
@@ -35,15 +39,23 @@ namespace EmployeeManagementMAUI.Services
                 {
                     var response = await _httpClient.GetAsync(url);
 
+                    // Return successful responses without disposing them.
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return response;
+                    }
+
+                    // Allow 404 when the caller expects a missing inspection.
+                    if (response.StatusCode == HttpStatusCode.NotFound &&
+                        allowNotFound)
+                    {
+                        return response;
+                    }
+
+                    // Client errors (4xx) should not be retried.
                     if ((int)response.StatusCode >= 400 &&
                         (int)response.StatusCode < 500)
                     {
-                        if (response.StatusCode == HttpStatusCode.NotFound &&
-                            allowNotFound)
-                        {
-                            return response;
-                        }
-
                         var exception = CreateApiException(response.StatusCode);
                         response.Dispose();
                         throw exception;
@@ -53,7 +65,9 @@ namespace EmployeeManagementMAUI.Services
                     response.Dispose();
 
                     if (attempt == 2)
+                    {
                         throw CreateApiException(HttpStatusCode.InternalServerError);
+                    }
                 }
                 catch (ApiException)
                 {
@@ -78,11 +92,17 @@ namespace EmployeeManagementMAUI.Services
                     }
                 }
 
-                await Task.Delay(1000);
+                // Wait before retrying.
+                if (attempt < 2)
+                {
+                    await Task.Delay(1000);
+                }
             }
 
-            throw new ApiException("Unable to complete the request. Please try again.");
+            throw new ApiException(
+                "Unable to complete the request. Please try again.");
         }
+
 
         // Sends POST and PUT requests without automatic retry.
         private async Task<HttpResponseMessage> SendWithoutRetryAsync(
