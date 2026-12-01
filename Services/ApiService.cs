@@ -1,4 +1,5 @@
 ﻿
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -25,11 +26,116 @@ namespace EmployeeManagementMAUI.Services
             _mappingService = mappingService;
         }
 
+        // Sends GET requests with one retry for temporary failures.
+        private async Task<HttpResponseMessage> SendGetAsync(string url ,bool allowNotFound = false)
+        {
+            for (int attempt = 1; attempt <= 2; attempt++)
+            {
+                try
+                {
+                    var response = await _httpClient.GetAsync(url);
+
+                    if ((int)response.StatusCode >= 400 &&
+                        (int)response.StatusCode < 500)
+                    {
+                        if (response.StatusCode == HttpStatusCode.NotFound &&
+                            allowNotFound)
+                        {
+                            return response;
+                        }
+
+                        var exception = CreateApiException(response.StatusCode);
+                        response.Dispose();
+                        throw exception;
+                    }
+
+                    // Retry server errors (5xx) once.
+                    response.Dispose();
+
+                    if (attempt == 2)
+                        throw CreateApiException(HttpStatusCode.InternalServerError);
+                }
+                catch (ApiException)
+                {
+                    throw;
+                }
+                catch (TaskCanceledException ex)
+                {
+                    if (attempt == 2)
+                    {
+                        throw new ApiException(
+                            "The server is taking too long to respond. Please try again.",
+                            ex);
+                    }
+                }
+                catch (HttpRequestException ex)
+                {
+                    if (attempt == 2)
+                    {
+                        throw new ApiException(
+                            "Unable to connect. Please check your internet connection.",
+                            ex);
+                    }
+                }
+
+                await Task.Delay(1000);
+            }
+
+            throw new ApiException("Unable to complete the request. Please try again.");
+        }
+
+        // Sends POST and PUT requests without automatic retry.
+        private async Task<HttpResponseMessage> SendWithoutRetryAsync(
+            Func<Task<HttpResponseMessage>> request)
+        {
+            try
+            {
+                var response = await request();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var exception = CreateApiException(response.StatusCode);
+                    response.Dispose();
+                    throw exception;
+                }
+
+                return response;
+            }
+            catch (ApiException)
+            {
+                throw;
+            }
+            catch (TaskCanceledException ex)
+            {
+                throw new ApiException(
+                    "The server is taking too long to respond. Please try again.",
+                    ex);
+            }
+            catch (HttpRequestException ex)
+            {
+                throw new ApiException(
+                    "Unable to connect. Please check your internet connection.",
+                    ex);
+            }
+        }
+
+        // Creates friendly messages based on HTTP status codes.
+        private static ApiException CreateApiException(HttpStatusCode statusCode)
+        {
+            if ((int)statusCode >= 400 && (int)statusCode < 500)
+            {
+                return new ApiException(
+                    "The request could not be completed. Please check your information.");
+            }
+
+            return new ApiException(
+                "Something went wrong on the server. Please try again later.");
+        }
+
         // Gets all inspections from the API.
         public async Task<List<Inspection>> GetInspectionsAsync()
         {
-            var response = await _httpClient.GetAsync("inspections");
-            response.EnsureSuccessStatusCode();
+            using var response = await SendGetAsync("inspections");
 
             var json = await response.Content.ReadAsStringAsync();
 
@@ -44,12 +150,10 @@ namespace EmployeeManagementMAUI.Services
         // Gets a single inspection using its ID.
         public async Task<Inspection?> GetInspectionByIdAsync(int id)
         {
-            var response = await _httpClient.GetAsync($"inspections/{id}");
+            using var response = await SendGetAsync($"inspections/{id}", allowNotFound: true);
 
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            if (response.StatusCode == HttpStatusCode.NotFound)
                 return null;
-
-            response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();
 
@@ -59,48 +163,44 @@ namespace EmployeeManagementMAUI.Services
             return dto == null ? null : _mappingService.ToInspection(dto);
         }
 
-        // Creates a new inspection.
+        // Creates a new inspection. POST is not automatically retried.
         public async Task<Inspection> CreateInspectionAsync(Inspection inspection)
         {
             var dto = _mappingService.ToDto(inspection);
-
             var json = JsonSerializer.Serialize(dto, _jsonOptions);
 
             using var content = new StringContent(
                 json, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.PostAsync("inspections", content);
-            response.EnsureSuccessStatusCode();
+            using var response = await SendWithoutRetryAsync(
+                () => _httpClient.PostAsync("inspections", content));
 
             var responseJson = await response.Content.ReadAsStringAsync();
 
             var createdDto = JsonSerializer.Deserialize<InspectionDto>(
                 responseJson, _jsonOptions)
-                ?? throw new InvalidOperationException("Invalid API response.");
+                ?? throw new ApiException("The server returned an invalid response.");
 
             return _mappingService.ToInspection(createdDto);
         }
 
-        // Updates an existing inspection.
+        // Updates an existing inspection. PUT is not automatically retried.
         public async Task<Inspection> UpdateInspectionAsync(Inspection inspection)
         {
             var dto = _mappingService.ToDto(inspection);
-
             var json = JsonSerializer.Serialize(dto, _jsonOptions);
 
             using var content = new StringContent(
                 json, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.PutAsync(
-                $"inspections/{inspection.Id}", content);
-
-            response.EnsureSuccessStatusCode();
+            using var response = await SendWithoutRetryAsync(
+                () => _httpClient.PutAsync($"inspections/{inspection.Id}", content));
 
             var responseJson = await response.Content.ReadAsStringAsync();
 
             var updatedDto = JsonSerializer.Deserialize<InspectionDto>(
                 responseJson, _jsonOptions)
-                ?? throw new InvalidOperationException("Invalid API response.");
+                ?? throw new ApiException("The server returned an invalid response.");
 
             return _mappingService.ToInspection(updatedDto);
         }

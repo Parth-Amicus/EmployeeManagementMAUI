@@ -90,3 +90,13 @@ For local development, we enabled cleartext HTTP traffic using:
 We also configured Internet permission in AndroidManifest.xml.
 
 For production applications, HTTPS should be used instead.
+
+
+### API Error Handling and Retry Policy
+
+- GET requests are retried once when temporary failures occur, such as timeouts, network connection failures, or server errors (5xx).
+- Client errors (4xx) are not retried because repeating the same request will not fix the problem.
+- POST requests are not automatically retried because the server may have successfully created the inspection even if the response was lost. Retrying could create duplicate inspections.
+- PUT requests are also not automatically retried because the result of the first update may be uncertain.
+- API failures are converted into friendly messages through `ApiException`. Raw exception details must never be displayed to users.
+
