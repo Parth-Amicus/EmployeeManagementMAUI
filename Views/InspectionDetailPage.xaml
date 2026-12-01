@@ -16,7 +16,7 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource SpacingPage}"
-                             Spacing="{StaticResource SpacingCard}">
+                             Spacing="{StaticResource SpacingDashboardSection}">
 
             <Label Text="Inspection not found"
                    FontSize="{StaticResource FontSizeBody}"
@@ -67,70 +67,119 @@
                 </Grid>
             </ContentView>
 
-            <!-- Add, edit and delete individual notes -->
             <ContentView ControlTemplate="{StaticResource CardTemplate}"
-                         Padding="{StaticResource SpacingCard}"
+                         Padding="18"
                          IsVisible="{Binding IsInspectionFound}">
 
-                <VerticalStackLayout Spacing="{StaticResource SpacingCard}">
+                <VerticalStackLayout Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                            <Label Text="Inspection notes"
+                                   Style="{StaticResource InspectionTitleLabelStyle}" />
+                            <Label Text="Record observations for this inspection."
+                                   FontSize="{StaticResource FontSizeSmall}"
+                                   TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
 
-                    <Label Text="Manage Notes"
-                           Style="{StaticResource InspectionTitleLabelStyle}" />
+                        <Border Grid.Column="1"
+                                Padding="10,6"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                StrokeThickness="0"
+                                VerticalOptions="Start">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding Notes.Count, StringFormat='{}{0} saved'}"
+                                   FontSize="{StaticResource FontSizeSmall}"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}" />
+                        </Border>
+                    </Grid>
 
-                    <Label Text="Write a new note or edit an existing one."
-                           FontSize="{StaticResource FontSizeSmall}"
-                           TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="{Binding NoteEditorTitle}"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}" />
 
-                    <Editor Text="{Binding NewNoteContent, Mode=TwoWay}"
-                            Placeholder="Enter your note here..."
-                            AutoSize="TextChanges"
-                            MinimumHeightRequest="100" />
+                    <Border Padding="12,8"
+                            BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource BorderColor}"
+                            StrokeThickness="1">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Editor Text="{Binding NewNoteContent, Mode=TwoWay}"
+                                Placeholder="Write an inspection note..."
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="96" />
+                    </Border>
 
-                    <Button Text="Save Note"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Command="{Binding SaveNoteCommand}" />
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="{StaticResource SpacingMedium}">
+                        <Button Text="{Binding SaveNoteButtonText}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding SaveNoteCommand}" />
+                        <Button Grid.Column="1"
+                                Text="Cancel"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                TextColor="{StaticResource Primary}"
+                                Command="{Binding CancelEditNoteCommand}"
+                                IsVisible="{Binding IsEditing}" />
+                    </Grid>
 
-                    <Button Text="Cancel Editing"
-                    Command="{Binding CancelEditNoteCommand}"
-                    IsVisible="{Binding IsEditing}" />
-                    
-                    <Label Text="Saved Notes"
-                           Style="{StaticResource InspectionTitleLabelStyle}" />
+                    <Label Text="Saved notes"
+                           Style="{StaticResource InspectionTitleLabelStyle}"
+                           Margin="0,4,0,0" />
 
-                    <Label Text="No notes added yet."
-                           FontSize="{StaticResource FontSizeSmall}"
-                           TextColor="{StaticResource TextSecondary}"
-                           IsVisible="{Binding Notes.Count, Converter={StaticResource InverseBooleanConverter}}" />
+                    <VerticalStackLayout IsVisible="{Binding IsNotesEmpty}"
+                                         Spacing="{StaticResource SpacingSmall}"
+                                         Padding="14">
+                        <Label Text="No notes yet"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Add an observation above and it will appear here."
+                               FontSize="{StaticResource FontSizeSmall}"
+                               TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Notes}"
-                                         Spacing="{StaticResource SpacingSmall}">
+                                         IsVisible="{Binding HasNotes}"
+                                         Spacing="{StaticResource SpacingMedium}">
 
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:Note">
                                 <Border Padding="{StaticResource SpacingCard}"
-                                        Stroke="{StaticResource TextMuted}"
+                                        BackgroundColor="{StaticResource Surface}"
+                                        Stroke="{StaticResource BorderColor}"
                                         StrokeThickness="1">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
 
-                                    <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                                    <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
 
                                         <Label Text="{Binding Content}"
-                                               FontSize="{StaticResource FontSizeBody}" />
+                                               FontSize="{StaticResource FontSizeBody}"
+                                               LineBreakMode="WordWrap" />
 
                                         <Label Text="{Binding CreatedOn, StringFormat='Created: {0:dd MMM yyyy, hh:mm tt}'}"
-                                               FontSize="{StaticResource FontSizeSmall}"
+                                               FontSize="{StaticResource FontSizeCaption}"
                                                TextColor="{StaticResource TextSecondary}" />
 
-                                        <HorizontalStackLayout Spacing="{StaticResource SpacingSmall}">
-
+                                        <Grid ColumnDefinitions="Auto,Auto"
+                                              ColumnSpacing="{StaticResource SpacingMedium}">
                                             <Button Text="Edit"
-                                                     Command="{Binding Source={x:Reference DetailPageRoot}, Path=BindingContext.EditNoteCommand}"
-                                                     CommandParameter="{Binding .}" />
-
-                                            <Button Text="Delete"
-                                                     Command="{Binding Source={x:Reference DetailPageRoot}, Path=BindingContext.DeleteNoteCommand}"
-                                                     CommandParameter="{Binding .}" />
-
-                                        </HorizontalStackLayout>
+                                                    BackgroundColor="{StaticResource PrimarySoft}"
+                                                    TextColor="{StaticResource Primary}"
+                                                    Command="{Binding Source={x:Reference DetailPageRoot}, Path=BindingContext.EditNoteCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Grid.Column="1"
+                                                    Text="Delete"
+                                                    BackgroundColor="{StaticResource PriorityHighBackground}"
+                                                    TextColor="{StaticResource PriorityHighText}"
+                                                    Command="{Binding Source={x:Reference DetailPageRoot}, Path=BindingContext.DeleteNoteCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
 
                                     </VerticalStackLayout>
                                 </Border>

@@ -29,6 +29,7 @@ namespace EmployeeManagementMAUI
 
             //builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
             builder.Services.AddSingleton<IInspectionRepository, SQLiteInspectionRepository>();
+            builder.Services.AddSingleton<InspectionBackupService>();
             builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
             // SQLite must be Singleton because it manages a shared database connection.
             // If registered as Transient, multiple connections and initialization tasks

@@ -55,6 +55,18 @@
                         SemanticProperties.Hint="Opens the new inspection form" />
             </Grid>
 
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="{StaticResource SpacingMedium}">
+                <Button Grid.Column="0"
+                        Text="Export"
+                        Command="{Binding ExportInspectionsCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+                <Button Grid.Column="1"
+                        Text="Import"
+                        Command="{Binding ImportInspectionsCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+            </Grid>
+
             <!-- Search bar -->
             <Border
             BackgroundColor="{StaticResource Surface}"

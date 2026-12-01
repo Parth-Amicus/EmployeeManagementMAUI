@@ -3,9 +3,12 @@ using System.Collections.ObjectModel;
 
 using EmployeeManagementMAUI.Models;
 using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.Services;
 using EmployeeManagementMAUI.ViewModels.Commands;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Storage;
+using SQLite;
+using System.Text.Json;
 namespace EmployeeManagementMAUI.ViewModels;
 
 public class InspectionListViewModel : BaseViewModel
@@ -19,6 +22,7 @@ public class InspectionListViewModel : BaseViewModel
 
     // Private fields
     private readonly IInspectionRepository _repository;
+    private readonly InspectionBackupService _backupService;
     private bool _hasSearchResults;
     private string _searchText = string.Empty;
     private string _selectedStatusFilter = AllStatuses;
@@ -34,6 +38,8 @@ public class InspectionListViewModel : BaseViewModel
 
     public ObservableCollection<Inspection> TodaysInspections { get; set; } = new();
     public AsyncRelayCommand OpenNewInspectionCommand { get; }
+    public AsyncRelayCommand ExportInspectionsCommand { get; }
+    public AsyncRelayCommand ImportInspectionsCommand { get; }
     public IReadOnlyList<string> StatusFilters { get; } =
         new[] { AllStatuses, "Pending", "In Progress", "Completed" };
 
@@ -90,6 +96,8 @@ public class InspectionListViewModel : BaseViewModel
                 OnPropertyChanged(nameof(ShowEmptyState));
                 _loadInspectionsCommand?.NotifyCanExecuteChanged();
                 _refreshInspectionsCommand?.NotifyCanExecuteChanged();
+                ExportInspectionsCommand?.NotifyCanExecuteChanged();
+                ImportInspectionsCommand?.NotifyCanExecuteChanged();
             }
         }
     }
@@ -119,9 +127,11 @@ public class InspectionListViewModel : BaseViewModel
 
     public InspectionListViewModel(
         IInspectionRepository repository,
+        InspectionBackupService backupService,
         IServiceProvider serviceProvider)
     {
         _repository = repository;
+        _backupService = backupService;
         _serviceProvider = serviceProvider;
 
        
@@ -136,6 +146,12 @@ public class InspectionListViewModel : BaseViewModel
             : AllStatuses;
 
         OpenNewInspectionCommand = new AsyncRelayCommand(OpenNewInspectionAsync);
+        ExportInspectionsCommand = new AsyncRelayCommand(
+            ExportInspectionsAsync,
+            () => !IsBusy);
+        ImportInspectionsCommand = new AsyncRelayCommand(
+            ImportInspectionsAsync,
+            () => !IsBusy);
 
         // Start the first load through the command pipeline so re-entry protection is used consistently.
         LoadInspectionsCommand.Execute(null);
@@ -234,6 +250,79 @@ public class InspectionListViewModel : BaseViewModel
 
             await Shell.Current.Navigation.PushModalAsync(newInspectionPage);
         }
+    }
+
+    private async Task ExportInspectionsAsync()
+    {
+        if (IsBusy)
+            return;
+
+        try
+        {
+            IsBusy = true;
+            await _backupService.ExportAsync();
+            await Shell.Current.DisplayAlertAsync(
+                "Export complete",
+                $"Inspections were exported to:\n{_backupService.BackupFilePath}",
+                "OK");
+        }
+        catch (Exception ex) when (
+            ex is IOException or UnauthorizedAccessException or SQLiteException)
+        {
+            await Shell.Current.DisplayAlertAsync("Export failed", ex.Message, "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task ImportInspectionsAsync()
+    {
+        if (IsBusy)
+            return;
+
+        try
+        {
+            IsBusy = true;
+            var shouldImport = await Shell.Current.DisplayAlertAsync(
+                "Import inspections",
+                "This will replace all current inspections with the contents of the app's inspections.json backup.",
+                "Import",
+                "Cancel");
+
+            if (!shouldImport)
+                return;
+
+            var importedCount = await _backupService.ImportAsync();
+            await LoadImportedInspectionsAsync();
+            await Shell.Current.DisplayAlertAsync(
+                "Import complete",
+                $"Imported {importedCount} inspection(s).",
+                "OK");
+        }
+        catch (Exception ex) when (
+            ex is IOException or UnauthorizedAccessException or JsonException or
+                InvalidDataException or SQLiteException)
+        {
+            await Shell.Current.DisplayAlertAsync("Import failed", ex.Message, "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task LoadImportedInspectionsAsync()
+    {
+        var inspections = await _repository.GetAllAsync();
+
+        Inspections.Clear();
+        foreach (var inspection in inspections)
+            Inspections.Add(inspection);
+
+        ApplySearchFilter();
+        await RefreshInspectionsAsync();
     }
 
     public async Task RefreshInspectionsAsync()

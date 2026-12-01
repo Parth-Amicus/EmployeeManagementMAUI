@@ -22,6 +22,14 @@ public class InMemoryInspectionRepository : IInspectionRepository
         return Task.FromResult(_inspections.ToList());
     }
 
+    public Task ReplaceAllAsync(IReadOnlyCollection<Inspection> inspections)
+    {
+        _inspections.Clear();
+        _inspections.AddRange(inspections);
+
+        return Task.CompletedTask;
+    }
+
     public Task<Inspection?> GetByIdAsync(int id)
     {
         var inspection = _inspections.FirstOrDefault(item => item.Id == id);

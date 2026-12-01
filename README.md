@@ -193,6 +193,32 @@ MVVM separates application logic from the user interface. This makes the applica
 
 ---
 
+## Inspection JSON Backup
+
+Use **Export** on the Inspections page to write every stored inspection to
+`inspections.json`. **Import** reads that same file and replaces the current
+inspection records, preserving their IDs. Import asks for confirmation first.
+The file is kept in the app data directory; it is not shown in a file picker
+and is not automatically shared with other apps.
+
+The app constructs its path at runtime with
+`Path.Combine(FileSystem.AppDataDirectory, "inspections.json")`. The concrete
+path is platform- and installation-specific:
+
+| Platform | `FileSystem.AppDataDirectory` | Access |
+|---|---|---|
+| Android | The app's internal `FilesDir` (typically `/data/user/0/<package>/files`). | Private to this app's sandbox; other apps cannot normally access it. Android's system backup may include it. |
+| iOS | The app container's `Library` directory. | Private to this app's sandbox; other apps cannot normally access it. The OS may include it in device backups. |
+| Mac Catalyst | The app container's `Library` directory. | Private to this app's container; access is available to this app and system-level backup tools. |
+| Windows | The app's `LocalFolder` application-data directory. | Stored in the current user's app data area; available to the app and the OS/user account, not exposed to other apps by this feature. Packaged Windows apps may virtualize the physical path. |
+
+Use the runtime `FileSystem.AppDataDirectory` value rather than hard-coding
+these locations. On Apple platforms, the container path can change between
+installations or builds. See [Microsoft's .NET MAUI file-system documentation](https://learn.microsoft.com/dotnet/maui/platform-integration/storage/file-system-helpers)
+for platform implementation details.
+
+---
+
 ## Binding Modes Explained
 
 * **OneWay (`Source → Target`):** Data flows strictly from the ViewModel or Model to the UI. This is used when the interface only needs to display read-only information. For example, an inspection's `Title` comes from the Model and is displayed in a `Label`—the user cannot edit the title directly through that control.

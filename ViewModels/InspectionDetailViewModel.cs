@@ -14,23 +14,15 @@ public class InspectionDetailViewModel : BaseViewModel
     private Inspection? _inspection;
     private readonly IInspectionRepository _repository;
 
-    // Notes properties
     private string _newNoteContent = string.Empty;
     private int? _editingNoteId;
-    private Note? _selectedNote;
-    private Note? _editingNote;
-    public bool IsEditing => EditingNote is not null;
-    private Note? EditingNote
-    {
-        get => _editingNote;
-        set
-        {
-            if (SetProperty(ref _editingNote, value))
-            {
-                OnPropertyChanged(nameof(IsEditing));
-            }
-        }
-    }
+
+    public bool IsEditing => EditingNoteId.HasValue;
+    public bool HasNotes => Notes.Count > 0;
+    public bool IsNotesEmpty => !HasNotes;
+    public string NoteEditorTitle => IsEditing ? "Edit note" : "Add a note";
+    public string SaveNoteButtonText => IsEditing ? "Save changes" : "Add note";
+
     public string InspectionId
     {
         get => _inspectionId;
@@ -64,7 +56,6 @@ public class InspectionDetailViewModel : BaseViewModel
         set => SetProperty(ref _newNoteContent, value);
     }
 
-    // Stores the ID of the note currently being edited.
     public int? EditingNoteId
     {
         get => _editingNoteId;
@@ -72,21 +63,13 @@ public class InspectionDetailViewModel : BaseViewModel
         {
             if (SetProperty(ref _editingNoteId, value))
             {
-                OnPropertyChanged(nameof(IsEditingNote));
+                OnPropertyChanged(nameof(IsEditing));
+                OnPropertyChanged(nameof(NoteEditorTitle));
+                OnPropertyChanged(nameof(SaveNoteButtonText));
             }
         }
     }
 
-    public bool IsEditingNote => EditingNoteId.HasValue;
-
-    // The note selected for editing or deletion.
-    public Note? SelectedNote
-    {
-        get => _selectedNote;
-        set => SetProperty(ref _selectedNote, value);
-    }
-
-    // Commands
     public AsyncRelayCommand SaveNoteCommand { get; }
     public AsyncRelayCommand EditNoteCommand { get; }
     public AsyncRelayCommand DeleteNoteCommand { get; }
@@ -105,6 +88,8 @@ public class InspectionDetailViewModel : BaseViewModel
     // Loads the selected inspection and its notes.
     private async Task LoadInspectionAsync(string inspectionId)
     {
+        ResetNoteEditor();
+
         if (int.TryParse(inspectionId, out var id))
         {
             Inspection = await _repository.GetByIdAsync(id);
@@ -114,10 +99,10 @@ public class InspectionDetailViewModel : BaseViewModel
         {
             Inspection = null;
             Notes.Clear();
+            NotifyNotesChanged();
         }
     }
 
-    // Gets all notes for the current inspection.
     private async Task LoadNotesAsync(int inspectionId)
     {
         var notes = await _repository.GetNotesAsync(inspectionId);
@@ -128,9 +113,10 @@ public class InspectionDetailViewModel : BaseViewModel
         {
             Notes.Add(note);
         }
+
+        NotifyNotesChanged();
     }
 
-    // Adds a new note or updates an existing note.
     private async Task SaveNoteAsync()
     {
         if (string.IsNullOrWhiteSpace(NewNoteContent))
@@ -162,27 +148,22 @@ public class InspectionDetailViewModel : BaseViewModel
             await _repository.AddNoteAsync(newNote);
         }
 
-        NewNoteContent = string.Empty;
-        EditingNoteId = null;
-        SelectedNote = null;
+        ResetNoteEditor();
 
         await LoadNotesAsync(inspectionId);
     }
 
-    // Copies the selected note into the input field for editing.
     private Task EditNoteAsync(object? parameter)
     {
         if (parameter is Note note)
         {
-            SelectedNote = note;
-            EditingNote = note;
+            EditingNoteId = note.Id;
             NewNoteContent = note.Content;
         }
 
         return Task.CompletedTask;
     }
 
-    // Deletes the selected note.
     private async Task DeleteNoteAsync(object? parameter)
     {
         if (parameter is not Note note)
@@ -192,21 +173,28 @@ public class InspectionDetailViewModel : BaseViewModel
 
         if (int.TryParse(InspectionId, out var id))
         {
-            SelectedNote = null;
-            EditingNote = null;
-            NewNoteContent = string.Empty;
+            ResetNoteEditor();
 
             await LoadNotesAsync(id);
         }
     }
 
-    // Cancels the current edit operation.
     private Task CancelEditNoteAsync()
+    {
+        ResetNoteEditor();
+
+        return Task.CompletedTask;
+    }
+
+    private void ResetNoteEditor()
     {
         NewNoteContent = string.Empty;
         EditingNoteId = null;
-        SelectedNote = null;
+    }
 
-        return Task.CompletedTask;
+    private void NotifyNotesChanged()
+    {
+        OnPropertyChanged(nameof(HasNotes));
+        OnPropertyChanged(nameof(IsNotesEmpty));
     }
 }

@@ -18,6 +18,7 @@ public class SQLiteInspectionRepository : IInspectionRepository
         string databasePath = Path.Combine(
             FileSystem.AppDataDirectory,
             "EmployeeManagement.db3");
+    System.Diagnostics.Debug.WriteLine($"Database Path: {databasePath}");
 
         // Create the SQLite connection
         _database = new SQLiteAsyncConnection(databasePath);
@@ -37,6 +38,17 @@ public class SQLiteInspectionRepository : IInspectionRepository
         await _initializationTask;
 
         return await _database.Table<Inspection>().ToListAsync();
+    }
+
+    public async Task ReplaceAllAsync(IReadOnlyCollection<Inspection> inspections)
+    {
+        await _initializationTask;
+
+        await _database.RunInTransactionAsync(connection =>
+        {
+            connection.DeleteAll<Inspection>();
+            connection.InsertAll(inspections);
+        });
     }
 
     public async Task<Inspection?> GetByIdAsync(int id)
