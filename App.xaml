@@ -212,6 +212,21 @@
                         Value="{StaticResource CardCornerRadius}" />
                 <Setter Property="HeightRequest"
                         Value="{StaticResource ButtonHeight}" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor"
+                                            Value="{StaticResource BorderColor}" />
+                                    <Setter Property="TextColor"
+                                            Value="{StaticResource TextMuted}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
             </Style>
 
             <!-- Card Border style -->

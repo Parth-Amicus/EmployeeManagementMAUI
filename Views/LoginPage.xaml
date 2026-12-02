@@ -95,6 +95,7 @@
                     <Button
                         Text="Login"
                         Style="{StaticResource PrimaryButtonStyle}"
+                        IsEnabled="{Binding IsLoginEnabled}"
                         Command="{Binding LoginCommand}" />
 
                     <!-- Login result message -->
