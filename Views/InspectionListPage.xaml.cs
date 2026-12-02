@@ -23,6 +23,16 @@ public partial class InspectionListPage : ContentPage
         //  StatusPicker.SelectedIndex = 0;
     }
 
+    private void OnActionsMenuClicked(object? sender, EventArgs e)
+    {
+        ActionsMenu.IsVisible = !ActionsMenu.IsVisible;
+    }
+
+    private void OnActionsMenuItemClicked(object? sender, EventArgs e)
+    {
+        ActionsMenu.IsVisible = false;
+    }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();

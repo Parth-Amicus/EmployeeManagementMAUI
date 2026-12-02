@@ -41,7 +41,8 @@
 
             </Border>
 
-            <Grid ColumnDefinitions="*,Auto"
+            <Grid ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="{StaticResource SpacingSmall}"
                   VerticalOptions="Center">
                 <VerticalStackLayout Grid.Column="0"
                                      Spacing="{StaticResource SpacingSmall}">
@@ -67,70 +68,155 @@
                         VerticalOptions="Center"
                         SemanticProperties.Description="Add new inspection"
                         SemanticProperties.Hint="Opens the new inspection form" />
+
+                <Button Grid.Column="2"
+                        Text="⋮"
+                        Clicked="OnActionsMenuClicked"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        WidthRequest="{StaticResource MinTouchTarget}"
+                        HeightRequest="{StaticResource MinTouchTarget}"
+                        CornerRadius="22"
+                        Padding="0"
+                        FontSize="24"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="Inspection actions"
+                        SemanticProperties.Hint="Shows import and export actions" />
             </Grid>
 
-            <Grid ColumnDefinitions="*,*"
-                  ColumnSpacing="{StaticResource SpacingMedium}">
-                <Button Grid.Column="0"
-                        Text="Export"
-                        Command="{Binding ExportInspectionsCommand}"
-                        Style="{StaticResource PrimaryButtonStyle}" />
-                <Button Grid.Column="1"
-                        Text="Import"
-                        Command="{Binding ImportInspectionsCommand}"
-                        Style="{StaticResource PrimaryButtonStyle}" />
-            </Grid>
+            <Border x:Name="ActionsMenu"
+                    IsVisible="False"
+                    HorizontalOptions="End"
+                    WidthRequest="160"
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="#E2E5F2"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="6">
+                <Border.Shadow>
+                    <Shadow Brush="#0F172A"
+                            Offset="0,2"
+                            Radius="8"
+                            Opacity="0.12" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="0">
+                    <Button Text="Export"
+                            Command="{Binding ExportInspectionsCommand}"
+                            Clicked="OnActionsMenuItemClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource TextPrimary}"
+                            HorizontalOptions="Fill"
+                            CornerRadius="6" />
+                    <Button Text="Import"
+                            Command="{Binding ImportInspectionsCommand}"
+                            Clicked="OnActionsMenuItemClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource TextPrimary}"
+                            HorizontalOptions="Fill"
+                            CornerRadius="6" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Search bar -->
-            <Border
-            BackgroundColor="{StaticResource Surface}"
-            Stroke="#E2E5F2"
-            StrokeThickness="1"
-            StrokeShape="RoundRectangle 30"
-            Padding="{StaticResource SearchBarPadding}"
-            Margin="{StaticResource SearchBarMargin}">
+            <Border BackgroundColor="{StaticResource Surface}"
+        Stroke="#E2E5F2"
+        StrokeThickness="1"
+        StrokeShape="RoundRectangle 24"
+        Padding="14,0"
+        Margin="{StaticResource SearchBarMargin}"
+        HeightRequest="48">
+
+                <Border.Shadow>
+                    <Shadow Brush="#0F172A"
+                Offset="0,2"
+                Radius="8"
+                Opacity="0.06" />
+                </Border.Shadow>
+
+                <!-- Visual feedback when the user taps into the search bar -->
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="Focused">
+                            <VisualState.Setters>
+                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                <Setter Property="StrokeThickness" Value="1.5" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+
+                <Grid ColumnDefinitions="Auto,*"
+          ColumnSpacing="10"
+          VerticalOptions="Center">
+
+                
+                    <Path Grid.Column="0"
+              Data="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+              Fill="{StaticResource TextSecondary}"
+              WidthRequest="18"
+              HeightRequest="18"
+              Aspect="Uniform"
+              VerticalOptions="Center" />
+
+                    <!-- Search Entry -->
+                    <Entry Grid.Column="1"
+               x:Name="SearchEntry"
+               Placeholder="Search by title, inspector or site"
+               BackgroundColor="Transparent"
+               Text="{Binding SearchText, Mode=TwoWay}"
+               TextColor="{StaticResource TextPrimary}"
+               PlaceholderColor="{StaticResource TextMuted}"
+               FontSize="14"
+               ReturnType="Search"
+               ClearButtonVisibility="WhileEditing"
+               VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+
+            <Border BackgroundColor="{StaticResource Surface}"
+        Stroke="#E2E5F2"
+        StrokeThickness="1"
+        StrokeShape="RoundRectangle 24"
+        Padding="14,0"
+        HeightRequest="48">
+
+               
+                <Border.Shadow>
+                    <Shadow Brush="#0F172A"
+                Offset="0,2"
+                Radius="8"
+                Opacity="0.06" />
+                </Border.Shadow>
 
                 <Grid ColumnDefinitions="Auto,*,Auto"
-            ColumnSpacing="{StaticResource SpacingExtraSmall}"
-            VerticalOptions="Center">
+          ColumnSpacing="10"
+          VerticalOptions="Center">
 
-                    <!-- Search icon -->
-                    <Label
-               
-            Grid.Column="0"
-            Text="⌕"
-                    Padding="{StaticResource SearchBarPadding}"
-            FontSize="{StaticResource FontSizeHeadline}"
-            TextColor="{StaticResource TextSecondary}"
-            VerticalOptions="Center" />
+                    <!-- Leading Filter Icon -->
+                    <Path Grid.Column="0"
+              Data="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"
+              Fill="{StaticResource TextSecondary}"
+              WidthRequest="18"
+              HeightRequest="18"
+              Aspect="Uniform"
+              VerticalOptions="Center" />
 
-                    <!-- Search entry -->
-                    <Entry
-            Grid.Column="1"
-            x:Name="SearchEntry"
-            Placeholder="Search by title, inspector or site"
-            BackgroundColor="Transparent"
-            Text="{Binding SearchText, Mode=TwoWay}"
-            TextColor="{StaticResource TextPrimary}"
-            PlaceholderColor="{StaticResource TextMuted}"
-                
-            ClearButtonVisibility="WhileEditing"
-            VerticalOptions="Center" />
-
+                    <!-- Status Picker -->
+                    <Picker Grid.Column="1"
+                Title="Filter by status"
+                TitleColor="{StaticResource TextMuted}"
+                ItemsSource="{Binding StatusFilters}"
+                SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}"
+                TextColor="{StaticResource TextPrimary}"
+                BackgroundColor="Transparent"
+                FontSize="14"
+                VerticalOptions="Center" />
 
                 </Grid>
             </Border>
 
-            <Border BackgroundColor="{StaticResource Surface}"
-                    Stroke="#E2E5F2"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="8,0">
-                <Picker Title="Filter by status"
-                        ItemsSource="{Binding StatusFilters}"
-                        SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}"
-                        TextColor="{StaticResource TextPrimary}" />
-            </Border>
 
         </VerticalStackLayout>
 
@@ -180,7 +266,7 @@
 
                     <CollectionView.ItemsLayout>
                         <LinearItemsLayout Orientation="Vertical"
-                                   ItemSpacing="{StaticResource SpacingLarge}" />
+                                   ItemSpacing= "1" />
                     </CollectionView.ItemsLayout>
 
                     <CollectionView.ItemTemplate>
