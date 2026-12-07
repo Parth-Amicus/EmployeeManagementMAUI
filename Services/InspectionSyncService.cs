@@ -1,5 +1,5 @@
-﻿
-using EmployeeManagementMAUI.Repositories;
+﻿using EmployeeManagementMAUI.Repositories.Interface;
+using EmployeeManagementMAUI.Services.Interface;
 using System.Diagnostics;
 namespace EmployeeManagementMAUI.Services;
 

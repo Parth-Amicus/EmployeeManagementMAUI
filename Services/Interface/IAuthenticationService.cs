@@ -1,4 +1,4 @@
-namespace EmployeeManagementMAUI.Services;
+namespace EmployeeManagementMAUI.Services.Interface;
 
 public interface IAuthenticationService
 {

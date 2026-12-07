@@ -1,7 +1,7 @@
 ﻿
 using System.Collections.ObjectModel;
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.ViewModels.Commands;
 using Microsoft.Extensions.DependencyInjection;
 namespace EmployeeManagementMAUI.ViewModels;

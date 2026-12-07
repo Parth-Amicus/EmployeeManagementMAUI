@@ -1,9 +1,9 @@
-﻿
-using System.Net;
+﻿using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using EmployeeManagementMAUI.Models;
+using EmployeeManagementMAUI.Services.Interface;
 
 namespace EmployeeManagementMAUI.Services
 {
@@ -29,7 +29,8 @@ namespace EmployeeManagementMAUI.Services
         // Sends GET requests with one retry for temporary failures
 
         // Sends GET requests with one retry for temporary failures
-        private async Task<HttpResponseMessage> SendGetAsync(
+        //earlier - sendgetasync
+        private async Task<HttpResponseMessage> GetAsyncException(
             string url,
             bool allowNotFound = false)
         {
@@ -155,7 +156,7 @@ namespace EmployeeManagementMAUI.Services
         // Gets all inspections from the API
         public async Task<List<Inspection>> GetInspectionsAsync()
         {
-            using var response = await SendGetAsync("inspections");
+            using var response = await GetAsyncException("inspections");
 
             var json = await response.Content.ReadAsStringAsync();
 
@@ -170,7 +171,7 @@ namespace EmployeeManagementMAUI.Services
         // Gets a single inspection using its ID
         public async Task<Inspection?> GetInspectionByIdAsync(int id)
         {
-            using var response = await SendGetAsync($"inspections/{id}", allowNotFound: true);
+            using var response = await GetAsyncException($"inspections/{id}", allowNotFound: true);
 
             if (response.StatusCode == HttpStatusCode.NotFound)
                 return null;

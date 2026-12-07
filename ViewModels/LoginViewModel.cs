@@ -1,9 +1,8 @@
 ﻿
 using System.Net.Mail;
 using System.Diagnostics;
-
-using EmployeeManagementMAUI.Services;
 using EmployeeManagementMAUI.ViewModels.Commands;
+using EmployeeManagementMAUI.Services.Interface;
 
 namespace EmployeeManagementMAUI.ViewModels;
 

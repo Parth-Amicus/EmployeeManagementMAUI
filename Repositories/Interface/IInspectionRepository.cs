@@ -1,6 +1,5 @@
-﻿
-using EmployeeManagementMAUI.Models;
-namespace EmployeeManagementMAUI.Repositories;
+﻿using EmployeeManagementMAUI.Models;
+namespace EmployeeManagementMAUI.Repositories.Interface;
 
 public interface IInspectionRepository
 {

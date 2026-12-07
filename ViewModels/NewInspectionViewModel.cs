@@ -1,6 +1,6 @@
 
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.ViewModels.Commands;
 
 namespace EmployeeManagementMAUI.ViewModels;

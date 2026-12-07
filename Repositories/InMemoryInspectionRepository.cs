@@ -1,5 +1,6 @@
 ﻿
 using EmployeeManagementMAUI.Models;
+using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.Services;
 
 namespace EmployeeManagementMAUI.Repositories;

@@ -1,6 +1,8 @@
 ﻿
 using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.Services;
+using EmployeeManagementMAUI.Services.Interface;
 using EmployeeManagementMAUI.ViewModels;
 using EmployeeManagementMAUI.Views;
 using Microsoft.Extensions.Logging;
@@ -28,13 +30,12 @@ namespace EmployeeManagementMAUI
 
             //builder.Services.AddSingleton<IInspectionRepository, InMemoryInspectionRepository>();
             builder.Services.AddSingleton<IInspectionRepository, SQLiteInspectionRepository>();
-            builder.Services.AddSingleton<InspectionBackupService>();
+            builder.Services.AddSingleton<InspectionBackupService>(); //handles exporting and importing
             builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
             // SQLite must be Singleton because it manages a shared database connection
             // If registered as Transient, multiple connections and initialization tasks
             // could be created, increasing the risk of database locking and conflicts
-            // To use SQLite, replace the InMemoryInspectionRepository registration above
-            // with: AddSingleton<IInspectionRepository, SQLiteInspectionRepository>()
+         
 
             // Register ViewModels
             builder.Services.AddTransient<DashboardViewModel>();
@@ -52,19 +53,22 @@ namespace EmployeeManagementMAUI
             builder.Services.AddTransient<InspectorProfilePage>();
             builder.Services.AddTransient<LoginPage>();
 
-            builder.Services.AddSingleton<ConnectivityService>();
-            builder.Services.AddTransient<InspectionSyncService>();
-            builder.Services.AddSingleton<InspectionMappingService>();
+
+            builder.Services.AddSingleton<ConnectivityService>();// detects network connectivity
+            builder.Services.AddTransient<InspectionSyncService>();// sync pending local changes with api
+            builder.Services.AddSingleton<InspectionMappingService>(); // converts bw inspection and dto
+            
+            
             // Register the mock REST API service
             builder.Services.AddHttpClient<IApiService, ApiService>(client =>
             {
 #if ANDROID
                 client.BaseAddress = new Uri("http://10.0.2.2:3000/");
 #else
-    client.BaseAddress = new Uri("http://localhost:3000/");
+                client.BaseAddress = new Uri("http://localhost:3000/");
 #endif
 
-                client.Timeout = TimeSpan.FromSeconds(30);
+                client.Timeout = TimeSpan.FromSeconds(30); // http req shloud not wait longer 
             });
 
             // AppShell is shared for the lifetime of the application

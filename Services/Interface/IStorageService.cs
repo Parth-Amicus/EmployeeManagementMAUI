@@ -1,7 +1,6 @@
-﻿
-using EmployeeManagementMAUI.Models;
+﻿using EmployeeManagementMAUI.Models;
 
-namespace EmployeeManagementMAUI.Services;
+namespace EmployeeManagementMAUI.Services.Interface;
 
 public interface IStorageService
 {

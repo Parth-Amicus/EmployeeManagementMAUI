@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="EmployeeManagementMAUI.csproj" />
+  <Project Path="EmployeeManagementMAUI.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>

@@ -2,13 +2,14 @@
 using System.Collections.ObjectModel;
 
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Repositories;
 using EmployeeManagementMAUI.Services;
 using EmployeeManagementMAUI.ViewModels.Commands;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Storage;
 using SQLite;
 using System.Text.Json;
+using EmployeeManagementMAUI.Services.Interface;
+using EmployeeManagementMAUI.Repositories.Interface;
 namespace EmployeeManagementMAUI.ViewModels;
 
 public class InspectionListViewModel : BaseViewModel

@@ -2,7 +2,7 @@
 using System.Collections.ObjectModel;
 
 using EmployeeManagementMAUI.Models;
-using EmployeeManagementMAUI.Repositories;
+using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.ViewModels.Commands;
 
 namespace EmployeeManagementMAUI.ViewModels;
@@ -14,7 +14,7 @@ public class InspectionDetailViewModel : BaseViewModel
     private Inspection? _inspection;
     private readonly IInspectionRepository _repository;
 
-    private string _newNoteContent = string.Empty;
+    private string _newNoteContent = string.Empty; // temp hold the text entered by the user 
     private int? _editingNoteId;
 
     public bool IsEditing => EditingNoteId.HasValue;

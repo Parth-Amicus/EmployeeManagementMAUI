@@ -1,5 +1,6 @@
 ﻿
 using EmployeeManagementMAUI.Models;
+using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.Services;
 using SQLite;
 
@@ -7,7 +8,7 @@ namespace EmployeeManagementMAUI.Repositories;
 
 public class SQLiteInspectionRepository : IInspectionRepository
 {
-    private readonly SQLiteAsyncConnection _database;
+    private readonly SQLiteAsyncConnection _database; 
 
     // Makes sure the database table is created before any operation runs
     private readonly Task _initializationTask;
@@ -17,8 +18,9 @@ public class SQLiteInspectionRepository : IInspectionRepository
         // Get a permanent location for the database on the device
         string databasePath = Path.Combine(
             FileSystem.AppDataDirectory,
-            "EmployeeManagement.db3");
+            "Inspections.db");
     System.Diagnostics.Debug.WriteLine($"Database Path: {databasePath}");
+
 
         // Create the SQLite connection
         _database = new SQLiteAsyncConnection(databasePath);
@@ -26,17 +28,17 @@ public class SQLiteInspectionRepository : IInspectionRepository
         // Create the Inspections table if it doesn't already exist
         _initializationTask = InitializeDatabaseAsync();
     }
-    // Creates both database tables before repository operations begin.
+    // Creates both database tables before repository operations begin
     private async Task InitializeDatabaseAsync()
     {
-        await _database.CreateTableAsync<Inspection>();
+        await _database.CreateTableAsync<Inspection>(); // create db table based on the properties defined in Inspection
         await _database.CreateTableAsync<Note>();
     }
 
     public async Task<List<Inspection>> GetAllAsync()
     {
         await _initializationTask;
-
+        // retrive all the records and convert them to list 
         return await _database.Table<Inspection>().ToListAsync();
     }
 
@@ -70,6 +72,7 @@ public class SQLiteInspectionRepository : IInspectionRepository
 
     public async Task UpdateAsync(Inspection inspection)
     {
+        
         await _initializationTask;
         inspection.PendingSync = true;
         await _database.UpdateAsync(inspection);
@@ -116,12 +119,13 @@ public class SQLiteInspectionRepository : IInspectionRepository
         await _database.DeleteAsync<Note>(noteId);
     }
 
+    //retrives inspection pending for sync
     public async Task<List<Inspection>> GetPendingSyncAsync()
     {
         await _initializationTask;
 
         return await _database.Table<Inspection>()
-            .Where(inspection => inspection.PendingSync)
+            .Where(inspection => inspection.PendingSync) // return only whose pending async is true
             .ToListAsync();
     }
 
@@ -129,12 +133,13 @@ public class SQLiteInspectionRepository : IInspectionRepository
     {
         await _initializationTask;
 
-        // Update SQLite without marking the inspection pending again
+      
         inspection.PendingSync = false;
 
         await _database.UpdateAsync(inspection);
     }
 
+    //combies remote api records wirh local sqlite records 
     public async Task MergeFromApiAsync(
         IReadOnlyCollection<Inspection> apiInspections)
     {
@@ -144,17 +149,17 @@ public class SQLiteInspectionRepository : IInspectionRepository
         {
             foreach (var apiInspection in apiInspections)
             {
-                // Ignore records without a remote ID.
+                // Ignore records without a remote ID
                 if (string.IsNullOrWhiteSpace(apiInspection.ApiId))
                     continue;
 
-                // Find the corresponding local inspection.
+                // Find the corresponding local inspection
                 var localInspection = connection.Table<Inspection>()
                     .FirstOrDefault(x => x.ApiId == apiInspection.ApiId);
 
                 if (localInspection == null)
                 {
-                    // This inspection exists remotely but not locally.
+                    // This inspection exists remotely but not locally
                     apiInspection.Id = 0;
                     apiInspection.PendingSync = false;
 
@@ -162,14 +167,14 @@ public class SQLiteInspectionRepository : IInspectionRepository
                 }
                 else if (!localInspection.PendingSync)
                 {
-                    // Update local data without changing its SQLite ID.
+                    // Update local data without changing its SQLite ID
                     apiInspection.Id = localInspection.Id;
                     apiInspection.PendingSync = false;
 
                     connection.Update(apiInspection);
                 }
 
-                // If PendingSync is true, preserve the local changes.
+                // If PendingSync is true, preserve the local changes
             }
         });
     }
