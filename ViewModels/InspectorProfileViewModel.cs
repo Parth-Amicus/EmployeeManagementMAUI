@@ -2,21 +2,31 @@
 using System.Diagnostics;
 using System.Windows.Input;
 using EmployeeManagementMAUI.Models;
+using EmployeeManagementMAUI.Services.Interface;
 
 namespace EmployeeManagementMAUI.ViewModels;
 
 public class InspectorProfileViewModel : BaseViewModel
 {
-    // Holds the inspector information displayed on the page
     public Inspector Inspector { get; set; }
-
-    // Command executed when the Edit button is clicked
-    // ICommand represnts an action that can be executed from the ui
     public ICommand EditCommand { get; }
+    public ICommand LogoutCommand { get; }
 
-    public InspectorProfileViewModel()
+    private readonly IAuthenticationService _authenticationService;
+
+    private string _logoutMessage = string.Empty;
+
+    public string LogoutMessage
     {
-        // Sample inspector information
+        get => _logoutMessage;
+        set => SetProperty(ref _logoutMessage, value);
+    }
+
+    public InspectorProfileViewModel(
+        IAuthenticationService authenticationService)
+    {
+        _authenticationService = authenticationService;
+
         Inspector = new Inspector
         {
             Name = "Parth Singh",
@@ -27,12 +37,31 @@ public class InspectorProfileViewModel : BaseViewModel
             Photo = "inspector_profile.jpg"
         };
 
-        // Connect the Edit button to its command
         EditCommand = new Command(OnEdit);
+        LogoutCommand = new Command(async () => await LogoutAsync());
     }
 
     private void OnEdit()
     {
         Debug.WriteLine("Edit Profile button clicked");
+    }
+
+    private async Task LogoutAsync()
+    {
+        try
+        {
+            LogoutMessage = string.Empty;
+
+            // Remove the saved authentication token and expiry time
+            await _authenticationService.SignOutAsync();
+
+            // Return the user to the login page
+            await Shell.Current.GoToAsync("//login");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Auth] Logout failed: {ex}");
+            LogoutMessage = "Unable to log out right now please try again";
+        }
     }
 }

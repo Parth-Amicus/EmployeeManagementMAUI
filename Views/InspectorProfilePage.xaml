@@ -145,6 +145,15 @@
                             Command="{Binding EditCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Margin="{StaticResource ContactRowMargin}" />
+                    <Button Text="Logout"
+                            Command="{Binding LogoutCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                             Margin="{StaticResource ContactRowMargin}" />
+
+                    <Label Text="{Binding LogoutMessage}"
+                            TextColor="Red"
+                            HorizontalOptions="Center"
+                            HorizontalTextAlignment="Center" />
 
                 </VerticalStackLayout>
             </ContentView>

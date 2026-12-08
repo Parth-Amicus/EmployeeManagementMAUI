@@ -92,7 +92,10 @@ public class LoginViewModel : BaseViewModel
     public async Task RestoreSavedSessionAsync()
     {
         if (_hasCheckedSavedSession)
+        {
+            IsCheckingSavedSession = false;
             return;
+        }
 
         _hasCheckedSavedSession = true;
 
@@ -105,14 +108,14 @@ public class LoginViewModel : BaseViewModel
             }
 
             if (Shell.Current is not AppShell appShell)
-                throw new InvalidOperationException("The application shell is unavailable.");
+                throw new InvalidOperationException("The application shell is unavailable");
 
             await appShell.NavigateToLastSelectedTabAsync();
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Auth] Session restore failed: {ex}");
-            LoginMessage = "Unable to restore your saved session. Please sign in.";
+            LoginMessage = "Unable to restore your saved session. Please sign in";
             IsCheckingSavedSession = false;
         }
     }
@@ -146,7 +149,7 @@ public class LoginViewModel : BaseViewModel
             {
                 if (Shell.Current is not AppShell appShell)
                 {
-                    LoginMessage = "Navigation unavailable right now. Please try again.";
+                    LoginMessage = "Navigation unavailable right now. Please try again";
                     return;
                 }
 
@@ -155,7 +158,7 @@ public class LoginViewModel : BaseViewModel
             catch (Exception ex)
             {
                 Debug.WriteLine($"[Login] Navigation failed: {ex}");
-                LoginMessage = "Login succeeded, but navigation failed.";
+                LoginMessage = "Login succeeded, but navigation failed";
             }
         }
         else
