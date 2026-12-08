@@ -16,8 +16,14 @@ public class InspectionDetailViewModel : BaseViewModel
 
     private string _newNoteContent = string.Empty; // temp hold the text entered by the user 
     private int? _editingNoteId;
+    private bool _isNoteEditorVisible;
 
     public bool IsEditing => EditingNoteId.HasValue;
+    public bool IsNoteEditorVisible
+    {
+        get => _isNoteEditorVisible;
+        private set => SetProperty(ref _isNoteEditorVisible, value);
+    }
     public bool HasNotes => Notes.Count > 0;
     public bool IsNotesEmpty => !HasNotes;
     public string NoteEditorTitle => IsEditing ? "Edit note" : "Add a note";
@@ -71,6 +77,7 @@ public class InspectionDetailViewModel : BaseViewModel
     }
 
     public AsyncRelayCommand SaveNoteCommand { get; }
+    public AsyncRelayCommand AddNewNoteCommand { get; }
     public AsyncRelayCommand EditNoteCommand { get; }
     public AsyncRelayCommand DeleteNoteCommand { get; }
     public AsyncRelayCommand CancelEditNoteCommand { get; }
@@ -80,9 +87,19 @@ public class InspectionDetailViewModel : BaseViewModel
         _repository = repository;
 
         SaveNoteCommand = new AsyncRelayCommand(SaveNoteAsync);
+        AddNewNoteCommand = new AsyncRelayCommand(AddNewNoteAsync);
         EditNoteCommand = new AsyncRelayCommand(EditNoteAsync);
         DeleteNoteCommand = new AsyncRelayCommand(DeleteNoteAsync);
         CancelEditNoteCommand = new AsyncRelayCommand(CancelEditNoteAsync);
+    }
+
+    private Task AddNewNoteAsync()
+    {
+        NewNoteContent = string.Empty;
+        EditingNoteId = null;
+        IsNoteEditorVisible = true;
+
+        return Task.CompletedTask;
     }
 
     // Loads the selected inspection and its notes
@@ -159,6 +176,7 @@ public class InspectionDetailViewModel : BaseViewModel
         {
             EditingNoteId = note.Id;
             NewNoteContent = note.Content;
+            IsNoteEditorVisible = true;
         }
 
         return Task.CompletedTask;
@@ -190,6 +208,7 @@ public class InspectionDetailViewModel : BaseViewModel
     {
         NewNoteContent = string.Empty;
         EditingNoteId = null;
+        IsNoteEditorVisible = false;
     }
 
     private void NotifyNotesChanged()
