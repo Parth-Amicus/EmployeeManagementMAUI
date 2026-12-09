@@ -18,5 +18,6 @@ namespace EmployeeManagementMAUI.Models
         public string InspectorName { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
         public bool PendingSync { get; set; } = false; // true when local changes still need to be sent to the API
+        public string? PhotoPath { get; set; }
     }
 }

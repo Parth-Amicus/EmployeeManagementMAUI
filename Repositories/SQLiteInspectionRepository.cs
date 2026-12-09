@@ -140,8 +140,7 @@ public class SQLiteInspectionRepository : IInspectionRepository
     }
 
     //combies remote api records wirh local sqlite records 
-    public async Task MergeFromApiAsync(
-        IReadOnlyCollection<Inspection> apiInspections)
+    public async Task MergeFromApiAsync(IReadOnlyCollection<Inspection> apiInspections)
     {
         await _initializationTask;
 
@@ -170,6 +169,9 @@ public class SQLiteInspectionRepository : IInspectionRepository
                     // Update local data without changing its SQLite ID
                     apiInspection.Id = localInspection.Id;
                     apiInspection.PendingSync = false;
+
+                    // Preserve the photograph stored in local app storage
+                    apiInspection.PhotoPath = localInspection.PhotoPath;
 
                     connection.Update(apiInspection);
                 }

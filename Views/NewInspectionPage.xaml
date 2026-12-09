@@ -54,6 +54,39 @@
 
                 <Label Text="{Binding ValidationMessage}"
                        TextColor="{StaticResource StatusPending}" />
+
+                <VerticalStackLayout Spacing="10">
+
+                <Label
+                    Text="Inspection Image"
+                    Style="{StaticResource FormLabelStyle}" />
+
+                    <HorizontalStackLayout Spacing="10">
+
+                    <Button
+                        Text="Take Photo"
+                        Command="{Binding CapturePhotoCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+
+                     <Button
+                    Text="Choose from Gallery"
+                     Command="{Binding PickPhotoCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}" />
+
+                    </HorizontalStackLayout>
+
+                    <Image
+        Source="{Binding SelectedPhotoPath}"
+        HeightRequest="180"
+        Aspect="AspectFit"
+        IsVisible="{Binding SelectedPhotoPath,
+                            Converter={StaticResource ...}}" />
+
+                    <Label
+        Text="{Binding PhotoErrorMessage}"
+        TextColor="Red" />
+
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
 

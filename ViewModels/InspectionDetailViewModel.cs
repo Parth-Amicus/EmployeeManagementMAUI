@@ -16,7 +16,7 @@ public class InspectionDetailViewModel : BaseViewModel, IQueryAttributable
     private string _newNoteContent = string.Empty; // temp hold the text entered by the user 
     private int? _editingNoteId;
     private bool _isNoteEditorVisible;
-
+    public bool HasPhoto =>!string.IsNullOrWhiteSpace(Inspection?.PhotoPath);
     public bool IsEditing => EditingNoteId.HasValue;
     public bool IsNoteEditorVisible
     {
@@ -27,6 +27,7 @@ public class InspectionDetailViewModel : BaseViewModel, IQueryAttributable
     public bool IsNotesEmpty => !HasNotes;
     public string NoteEditorTitle => IsEditing ? "Edit note" : "Add a note";
     public string SaveNoteButtonText => IsEditing ? "Save changes" : "Add note";
+
 
     public string InspectionId
     {
@@ -46,6 +47,7 @@ public class InspectionDetailViewModel : BaseViewModel, IQueryAttributable
         set
         {
             SetProperty(ref _inspection, value);
+            OnPropertyChanged(nameof(HasPhoto));
             OnPropertyChanged(nameof(IsInspectionFound));
         }
     }

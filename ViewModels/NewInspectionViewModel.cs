@@ -2,6 +2,8 @@
 using EmployeeManagementMAUI.Models;
 using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.ViewModels.Commands;
+using Microsoft.Maui.Media;
+using Microsoft.Maui.Storage;
 
 namespace EmployeeManagementMAUI.ViewModels;
 
@@ -17,6 +19,25 @@ public class NewInspectionViewModel : BaseViewModel
     private string _validationMessage = string.Empty;
 
     private readonly IInspectionRepository _repository;
+
+    private FileResult? _selectedPhoto; // actual selected file - later copied into permanent storage
+    private string? _selectedPhotoPath;  // preview
+    private string? _photoErrorMessage;
+
+    public string? SelectedPhotoPath
+    {
+        get => _selectedPhotoPath;
+        set => SetProperty(ref _selectedPhotoPath, value);
+    }
+
+    public string? PhotoErrorMessage
+    {
+        get => _photoErrorMessage;
+        set => SetProperty(ref _photoErrorMessage, value);
+    }
+
+    public AsyncRelayCommand CapturePhotoCommand { get; }
+    public AsyncRelayCommand PickPhotoCommand { get; }
 
     public string Title
     {
@@ -80,6 +101,75 @@ public class NewInspectionViewModel : BaseViewModel
     {
         _repository = repository;
         SaveCommand = new AsyncRelayCommand(SaveAsync);
+        CapturePhotoCommand = new AsyncRelayCommand(CapturePhotoAsync);
+        PickPhotoCommand = new AsyncRelayCommand(PickPhotoAsync);
+    }
+    //camera method
+    private async Task CapturePhotoAsync()
+    {
+        try
+        {
+            PhotoErrorMessage = string.Empty;
+
+            if (!MediaPicker.Default.IsCaptureSupported)
+            {
+                PhotoErrorMessage = "Camera capture is not supported on this device";
+                return;
+            }
+
+            var photo = await MediaPicker.Default.CapturePhotoAsync();
+
+            if (photo == null)
+                return;
+
+            _selectedPhoto = photo;
+            SelectedPhotoPath = photo.FullPath;
+        }
+        catch (OperationCanceledException)
+        {
+            // User cancelled the camera operation
+        }
+        catch (FeatureNotSupportedException)
+        {
+            PhotoErrorMessage = "Camera is not supported on this device";
+        }
+        catch (PermissionException)
+        {
+            PhotoErrorMessage = "Camera permission was denied";
+        }
+        catch (Exception)
+        {
+            PhotoErrorMessage = "Unable to capture the photograph";
+        }
+    }
+
+    //gallery method 
+    private async Task PickPhotoAsync()
+    {
+        try
+        {
+            PhotoErrorMessage = string.Empty;
+
+            var photo = await MediaPicker.Default.PickPhotoAsync();
+
+            if (photo == null)
+                return;
+
+            _selectedPhoto = photo;
+            SelectedPhotoPath = photo.FullPath;
+        }
+        catch (OperationCanceledException)
+        {
+            // User cancelled the gallery operation.
+        }
+        catch (PermissionException)
+        {
+            PhotoErrorMessage = "Gallery permission was denied";
+        }
+        catch (Exception)
+        {
+            PhotoErrorMessage = "Unable to select the photograph";
+        }
     }
 
     private async Task SaveAsync()
@@ -108,9 +198,41 @@ public class NewInspectionViewModel : BaseViewModel
             ScheduledOn = ScheduledOn,
             Notes = Notes.Trim()
         };
-
+        inspection.PhotoPath = await SavePhotoPermanentlyAsync();
         await _repository.AddAsync(inspection);
 
         Saved?.Invoke(this, inspection);
     }
+
+    private async Task<string?> SavePhotoPermanentlyAsync()
+    {
+        if (_selectedPhoto == null)
+            return null;
+
+        // Create a folder for inspection photographs
+        var photosDirectory = Path.Combine(
+            FileSystem.AppDataDirectory,
+            "InspectionPhotos");
+
+        Directory.CreateDirectory(photosDirectory);
+
+        // Generate a unique filename
+        var fileName = $"inspection_{Guid.NewGuid()}{Path.GetExtension(_selectedPhoto.FileName)}";
+
+        var destinationPath = Path.Combine(
+            photosDirectory,
+            fileName);
+
+        // Copy the selected photograph into permanent storage
+        await using var sourceStream =
+            await _selectedPhoto.OpenReadAsync();
+
+        await using var destinationStream =
+            File.Create(destinationPath);
+
+        await sourceStream.CopyToAsync(destinationStream);
+
+        return destinationPath;
+    }
+
 }
