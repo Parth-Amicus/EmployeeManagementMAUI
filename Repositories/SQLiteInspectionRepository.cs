@@ -140,45 +140,66 @@ public class SQLiteInspectionRepository : IInspectionRepository
     }
 
     //combies remote api records wirh local sqlite records 
+
     public async Task MergeFromApiAsync(IReadOnlyCollection<Inspection> apiInspections)
     {
         await _initializationTask;
 
         await _database.RunInTransactionAsync(connection =>
         {
+            // Load all local inspections once.
+            var localInspections = connection.Table<Inspection>().ToList();
+
+            // Create an in-memory lookup using API IDs.
+            var localByApiId = localInspections
+                .Where(x => !string.IsNullOrWhiteSpace(x.ApiId))
+                .GroupBy(x => x.ApiId!)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.First(),
+                    StringComparer.Ordinal);
+
             foreach (var apiInspection in apiInspections)
             {
-                // Ignore records without a remote ID
+                // Ignore records without a remote ID.
                 if (string.IsNullOrWhiteSpace(apiInspection.ApiId))
                     continue;
 
-                // Find the corresponding local inspection
-                var localInspection = connection.Table<Inspection>()
-                    .FirstOrDefault(x => x.ApiId == apiInspection.ApiId);
+                // Find the corresponding local inspection.
+                localByApiId.TryGetValue(
+                    apiInspection.ApiId,
+                    out var localInspection);
 
                 if (localInspection == null)
                 {
-                    // This inspection exists remotely but not locally
+                    // This inspection exists remotely but not locally.
                     apiInspection.Id = 0;
                     apiInspection.PendingSync = false;
 
                     connection.Insert(apiInspection);
+
+                    // Add the inserted inspection to the lookup.
+                    localByApiId[apiInspection.ApiId] = apiInspection;
                 }
                 else if (!localInspection.PendingSync)
                 {
-                    // Update local data without changing its SQLite ID
+                    // Update local data without changing its SQLite ID.
                     apiInspection.Id = localInspection.Id;
                     apiInspection.PendingSync = false;
 
-                    // Preserve the photograph stored in local app storage
+                    // Preserve the photograph stored in local app storage.
                     apiInspection.PhotoPath = localInspection.PhotoPath;
 
                     connection.Update(apiInspection);
+
+                    // Update the in-memory lookup.
+                    localByApiId[apiInspection.ApiId] = apiInspection;
                 }
 
-                // If PendingSync is true, preserve the local changes
+                // If PendingSync is true, preserve the local changes.
             }
         });
     }
+
 
 }

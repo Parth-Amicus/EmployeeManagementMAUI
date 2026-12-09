@@ -1,6 +1,6 @@
 ﻿
 using System.Collections.ObjectModel;
-
+using System.Diagnostics;
 using EmployeeManagementMAUI.Models;
 using EmployeeManagementMAUI.Services;
 using EmployeeManagementMAUI.ViewModels.Commands;
@@ -216,22 +216,54 @@ public class InspectionListViewModel : BaseViewModel
             IsBusy = false;
         }
     }
+
     private async Task RefreshFromApiAsync()
     {
         // Do not call the API when there is no internet connection
         if (!_connectivityService.IsOnline)
             return;
 
+        var totalStopwatch = Stopwatch.StartNew();
+
         try
         {
+            // 1. Measure API download
+            var downloadStopwatch = Stopwatch.StartNew();
+
             // Fetch the latest inspections from the API.
             var apiInspections = await _apiService.GetInspectionsAsync();
+
+            downloadStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] API download: {downloadStopwatch.ElapsedMilliseconds} ms");
+            Debug.WriteLine(
+                $"[PERFORMANCE] API records received: {apiInspections.Count}");
+
+            // 2. Measure SQLite merge
+            var mergeStopwatch = Stopwatch.StartNew();
 
             // Merge API data into SQLite without overwriting pending local changes
             await _repository.MergeFromApiAsync(apiInspections);
 
+            mergeStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] SQLite merge: {mergeStopwatch.ElapsedMilliseconds} ms");
+
+            // 3. Measure SQLite reload
+            var reloadStopwatch = Stopwatch.StartNew();
+
             // Read the updated data from SQLite.
             var latestInspections = await _repository.GetAllAsync();
+
+            reloadStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] SQLite reload: {reloadStopwatch.ElapsedMilliseconds} ms");
+
+            // 4. Measure UI collection update and filtering
+            var uiStopwatch = Stopwatch.StartNew();
 
             // Update the UI with the latest local data.
             Inspections.Clear();
@@ -243,8 +275,26 @@ public class InspectionListViewModel : BaseViewModel
 
             ApplySearchFilter();
             await RefreshInspectionsAsync();
+
+            uiStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] First UI update: {uiStopwatch.ElapsedMilliseconds} ms");
+
+            // 5. Measure pending synchronization
+            var syncStopwatch = Stopwatch.StartNew();
+
             // Send any locally saved changes that are waiting to sync
             await _syncService.SyncPendingInspectionsAsync();
+
+            syncStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] Pending sync: {syncStopwatch.ElapsedMilliseconds} ms");
+
+            // 6. Measure final SQLite reload and UI update
+            var finalStopwatch = Stopwatch.StartNew();
+
             // Reload SQLite to reflect synchronization changes
             var syncedInspections = await _repository.GetAllAsync();
 
@@ -257,25 +307,48 @@ public class InspectionListViewModel : BaseViewModel
 
             ApplySearchFilter();
             await RefreshInspectionsAsync();
+
+            finalStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] Final reload and UI update: {finalStopwatch.ElapsedMilliseconds} ms");
         }
         catch (ApiException)
         {
             // Keep displaying SQLite data if the API refresh fails
         }
+        finally
+        {
+            totalStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] Detailed API refresh total: {totalStopwatch.ElapsedMilliseconds} ms");
+        }
     }
+
+
 
     public async Task RefreshInspectionAsync()
     {
         if (IsBusy)
             return;
 
+        var totalStopwatch = Stopwatch.StartNew();
+
         try
         {
             IsBusy = true;
             IsRefreshing = true;
 
-            // Load local data first.
+            // 1 Measure SQLite loading
+            var databaseStopwatch = Stopwatch.StartNew();
+
             var inspections = await _repository.GetAllAsync();
+
+            databaseStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] SQLite loading: {databaseStopwatch.ElapsedMilliseconds} ms");
 
             Inspections.Clear();
 
@@ -284,18 +357,48 @@ public class InspectionListViewModel : BaseViewModel
                 Inspections.Add(inspection);
             }
 
+            // 2 Measure search and filtering
+            var filterStopwatch = Stopwatch.StartNew();
+
             ApplySearchFilter();
+
+            filterStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] Search/filter: {filterStopwatch.ElapsedMilliseconds} ms");
+
+            // 3 Measure existing inspection refresh
+            var inspectionRefreshStopwatch = Stopwatch.StartNew();
+
             await RefreshInspectionsAsync();
 
-            // Fetch and merge the latest API data
+            inspectionRefreshStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] Inspection refresh: {inspectionRefreshStopwatch.ElapsedMilliseconds} ms");
+
+            // 4 Measure API refresh and merge
+            var apiStopwatch = Stopwatch.StartNew();
+
             await RefreshFromApiAsync();
+
+            apiStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] API refresh and merge: {apiStopwatch.ElapsedMilliseconds} ms");
         }
         finally
         {
+            totalStopwatch.Stop();
+
+            Debug.WriteLine(
+                $"[PERFORMANCE] Total refresh: {totalStopwatch.ElapsedMilliseconds} ms");
+
             IsRefreshing = false;
             IsBusy = false;
         }
     }
+
 
     private void ApplySearchFilter()
     {
