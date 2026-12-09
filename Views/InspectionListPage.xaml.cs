@@ -23,14 +23,43 @@ public partial class InspectionListPage : ContentPage
         //  StatusPicker.SelectedIndex = 0;
     }
 
+    // Existing Import/Export menu
     private void OnActionsMenuClicked(object? sender, EventArgs e)
     {
         ActionsMenu.IsVisible = !ActionsMenu.IsVisible;
+
+        // Close the testing menu if it is open
+        TestMenu.IsVisible = false;
     }
 
     private void OnActionsMenuItemClicked(object? sender, EventArgs e)
     {
         ActionsMenu.IsVisible = false;
+    }
+
+    // New testing menu
+    private void OnTestMenuClicked(object? sender, EventArgs e)
+    {
+        TestMenu.IsVisible = !TestMenu.IsVisible;
+
+        // Close the Import/Export menu if it is open
+        ActionsMenu.IsVisible = false;
+    }
+
+    // Navigate to Diagnostics page
+    private async void OnDiagnosticsClicked(object? sender, EventArgs e)
+    {
+        TestMenu.IsVisible = false;
+
+        await Shell.Current.GoToAsync(nameof(DiagnosticsPage));
+    }
+
+    // Navigate to Error page
+    private async void OnTestErrorClicked(object? sender, EventArgs e)
+    {
+        TestMenu.IsVisible = false;
+
+        await Shell.Current.GoToAsync(nameof(ErrorPage));
     }
 
     protected override async void OnAppearing()

@@ -54,6 +54,8 @@ namespace EmployeeManagementMAUI
             builder.Services.AddTransient<InspectorProfilePage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<EditInspectionPage>();
+            builder.Services.AddTransient<DiagnosticsPage>();
+            builder.Services.AddTransient<ErrorPage>();
 
             builder.Services.AddSingleton<ConnectivityService>();// detects network connectivity
             builder.Services.AddTransient<InspectionSyncService>();// sync pending local changes with api
@@ -75,7 +77,14 @@ namespace EmployeeManagementMAUI
             // AppShell is shared for the lifetime of the application
             builder.Services.AddSingleton<AppShell>();
 
+            // Configure application logging
+            builder.Logging.SetMinimumLevel(LogLevel.Debug);
+
+            // Save application logs to a local file
+            builder.Logging.AddProvider(new FileLoggerProvider());
+
 #if DEBUG
+            // Display logs in Visual Studio's Debug Output window.
             builder.Logging.AddDebug();
 #endif
 

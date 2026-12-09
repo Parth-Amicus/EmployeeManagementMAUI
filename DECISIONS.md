@@ -36,9 +36,9 @@ If a future feature needs a group of services to share one instance during a spe
 
 ## 6. Repository Implementation Selection
 
-The application currently uses `InMemoryInspectionRepository`.
+The application currently uses `SQLiteInspectionRepository`.
 
-To switch to SQLite, we only need to change the `IInspectionRepository` registration in `MauiProgram.cs` to `SQLiteInspectionRepository`.
+To switch to the in-memory implementation, we only need to change the `IInspectionRepository` registration in `MauiProgram.cs` to `InMemoryInspectionRepository`.
 
 The ViewModels depend on the interface rather than a concrete repository implementation. Therefore, they do not need to change when the implementation is switched.
 
@@ -46,13 +46,69 @@ The ViewModels depend on the interface rather than a concrete repository impleme
 
 `Preferences` stores the inspection list's selected status filter and the last selected Shell tab. These are non-sensitive display choices, so they can be restored across launches without placing them in the secure credential store.
 
-The current login is a local mock and does not issue an authentication token. After the existing credential check succeeds, the email and password are stored in MAUI `SecureStorage`; startup reads and revalidates them before restoring the signed-in route. A password must never be stored in `Preferences` because preferences are intended for ordinary settings, not secrets. When a real authentication backend is added, it should replace the stored password with a revocable token in `SecureStorage`.
+The current login is a local mock and does not issue a real server authentication token. After the existing credential check succeeds, the application generates a simulated token with an expiry time and stores it in MAUI `SecureStorage`. Startup reads and validates the token before restoring the signed-in route.
 
+A password must never be stored in `Preferences` because preferences are intended for ordinary settings, not secrets. When a real authentication backend is added, it should replace the simulated token with a revocable server-issued token in `SecureStorage`.
 
+## 8. Logging and Exception Handling
 
-## Mock REST API Configuration
+The application uses .NET `ILogger` for structured application logging.
+
+The logging minimum level is configured in `MauiProgram.cs`:
+
+- `Debug` is the minimum logging level.
+- A custom `FileLoggerProvider` stores log entries locally.
+- The Debug logging provider is registered in Debug builds.
+
+The custom `FileLoggerProvider` writes log entries to:
+
+`FileSystem.AppDataDirectory/Logs/app.log`
+
+The log entries include the date and time, log level, logger category, message, and exception details when available.
+
+This allows us to investigate application problems without displaying technical exception details to users.
+
+### Global Exception Handlers
+
+Global exception handlers are registered in `App.xaml.cs`.
+
+Two handlers are used:
+
+- `AppDomain.CurrentDomain.UnhandledException` logs unhandled application exceptions at Critical level.
+- `TaskScheduler.UnobservedTaskException` logs unobserved asynchronous task exceptions and marks them as observed.
+
+These handlers provide additional diagnostic information. They do not guarantee recovery from every fatal exception or native platform crash.
+
+### Error Page
+
+We created an `ErrorPage` to provide a friendly user-facing error experience.
+
+The page displays a simple error message and provides a button to return to the Dashboard.
+
+The Error Page is separate from the technical logging system. Users should see understandable messages rather than stack traces or internal exception details.
+
+Navigation to the Error Page has been tested manually. Automatic navigation to this page for every unhandled exception has not yet been implemented or verified.
+
+### Diagnostics Page
+
+We created a `DiagnosticsPage` to help inspect the application's runtime environment.
+
+It displays information such as:
+
+- Application version and build.
+- Platform and operating system.
+- Network connectivity.
+- Database path.
+- Log file path.
+
+The page is registered with Shell navigation and can be opened from the testing menu on the Inspection List screen.
+
+This helps developers troubleshoot issues without needing to inspect application internals manually.
+
+## 9. Mock REST API Configuration
 
 ### Tool Used
+
 We used json-server to create a mock REST API for inspection data.
 
 The API uses the `db.json` file as its data source and runs on port 3000.
@@ -65,6 +121,7 @@ The API uses the `db.json` file as its data source and runs on port 3000.
 ### Android Emulator Localhost Issue
 
 Initially, we might expect `localhost` to work from the Android Emulator. However, localhost refers to the device itself.
+
 Since the mock REST API is running on the Windows host machine, the Android Emulator cannot access it using `localhost`.
 
 ### Solution
@@ -91,7 +148,6 @@ We also configured Internet permission in AndroidManifest.xml.
 
 For production applications, HTTPS should be used instead.
 
-
 ### API Error Handling and Retry Policy
 
 - GET requests are retried once when temporary failures occur, such as timeouts, network connection failures, or server errors (5xx).
@@ -99,4 +155,3 @@ For production applications, HTTPS should be used instead.
 - POST requests are not automatically retried because the server may have successfully created the inspection even if the response was lost. Retrying could create duplicate inspections.
 - PUT requests are also not automatically retried because the result of the first update may be uncertain.
 - API failures are converted into friendly messages through `ApiException`. Raw exception details must never be displayed to users.
-

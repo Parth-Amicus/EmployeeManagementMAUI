@@ -51,6 +51,13 @@ namespace EmployeeManagementMAUI
             Routing.RegisterRoute(
                 nameof(Views.EditInspectionPage),
                 typeof(Views.EditInspectionPage));
+            // Register the hidden developer diagnostics page
+            Routing.RegisterRoute(
+                nameof(DiagnosticsPage),
+                typeof(DiagnosticsPage));
+            Routing.RegisterRoute(
+                nameof(ErrorPage),
+                typeof(ErrorPage));
         }
 
         // Navigate to the last selected tab after successful authentication
