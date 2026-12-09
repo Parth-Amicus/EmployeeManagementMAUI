@@ -12,7 +12,7 @@ public sealed class AuthenticationService : IAuthenticationService
     private const string ValidEmail = "abc@abc.com";
     private const string ValidPassword = "12345678";
 
-    private static readonly TimeSpan TokenValidity = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan TokenValidity = TimeSpan.FromHours(2);
 
     public async Task<bool> SignInAsync(string email, string password)
     {

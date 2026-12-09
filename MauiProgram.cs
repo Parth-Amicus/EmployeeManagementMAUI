@@ -44,6 +44,7 @@ namespace EmployeeManagementMAUI
             builder.Services.AddTransient<InspectionDetailViewModel>();
             builder.Services.AddTransient<InspectorProfileViewModel>();
             builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddTransient<EditInspectionViewModel>();
 
             // Register Pages
             builder.Services.AddTransient<DashboardPage>();
@@ -52,7 +53,7 @@ namespace EmployeeManagementMAUI
             builder.Services.AddTransient<InspectionDetailPage>();
             builder.Services.AddTransient<InspectorProfilePage>();
             builder.Services.AddTransient<LoginPage>();
-
+            builder.Services.AddTransient<EditInspectionPage>();
 
             builder.Services.AddSingleton<ConnectivityService>();// detects network connectivity
             builder.Services.AddTransient<InspectionSyncService>();// sync pending local changes with api

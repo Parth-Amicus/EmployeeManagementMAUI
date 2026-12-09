@@ -34,6 +34,7 @@
                                FontSize="{StaticResource FontSizeCaption}"
                                FontAttributes="Bold"
                                TextColor="{StaticResource TextSecondary}" />
+                        
                         <Label Text="{Binding Inspection.Title}"
                                Style="{StaticResource PageTitleLabelStyle}" />
                         <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
@@ -92,6 +93,7 @@
                                 </Label>
                             </Border>
                         </HorizontalStackLayout>
+                        
                     </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="*,*"
@@ -235,8 +237,12 @@
                                     Command="{Binding CancelEditNoteCommand}" />
                         </Grid>
                     </VerticalStackLayout>
-
+                    <Button
+                        Text="Edit Inspection"
+                        Command="{Binding EditInspectionCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}" />
                 </VerticalStackLayout>
+                
             </ContentView>
 
         </VerticalStackLayout>

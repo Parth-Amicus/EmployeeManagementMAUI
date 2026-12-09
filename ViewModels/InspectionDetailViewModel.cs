@@ -1,14 +1,13 @@
 
 using System.Collections.ObjectModel;
-
+using EmployeeManagementMAUI.Views;
 using EmployeeManagementMAUI.Models;
 using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.ViewModels.Commands;
 
 namespace EmployeeManagementMAUI.ViewModels;
 
-[QueryProperty(nameof(InspectionId), "inspectionId")]
-public class InspectionDetailViewModel : BaseViewModel
+public class InspectionDetailViewModel : BaseViewModel, IQueryAttributable
 {
     private string _inspectionId = string.Empty;
     private Inspection? _inspection;
@@ -81,16 +80,37 @@ public class InspectionDetailViewModel : BaseViewModel
     public AsyncRelayCommand EditNoteCommand { get; }
     public AsyncRelayCommand DeleteNoteCommand { get; }
     public AsyncRelayCommand CancelEditNoteCommand { get; }
-
+    public AsyncRelayCommand EditInspectionCommand { get; }
     public InspectionDetailViewModel(IInspectionRepository repository)
     {
         _repository = repository;
-
+        EditInspectionCommand = new AsyncRelayCommand(EditInspectionAsync);
         SaveNoteCommand = new AsyncRelayCommand(SaveNoteAsync);
         AddNewNoteCommand = new AsyncRelayCommand(AddNewNoteAsync);
         EditNoteCommand = new AsyncRelayCommand(EditNoteAsync);
         DeleteNoteCommand = new AsyncRelayCommand(DeleteNoteAsync);
         CancelEditNoteCommand = new AsyncRelayCommand(CancelEditNoteAsync);
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (!query.TryGetValue("inspectionId", out var value))
+            return;
+
+        var inspectionId = value?.ToString();
+        if (!string.IsNullOrWhiteSpace(inspectionId))
+        {
+            InspectionId = inspectionId;
+        }
+    }
+
+    private async Task EditInspectionAsync()
+    {
+        if (Inspection == null)
+            return;
+
+        await Shell.Current.GoToAsync(
+            $"{nameof(EditInspectionPage)}?inspectionId={Inspection.Id}");
     }
 
     private Task AddNewNoteAsync()
@@ -103,7 +123,7 @@ public class InspectionDetailViewModel : BaseViewModel
     }
 
     // Loads the selected inspection and its notes
-    private async Task LoadInspectionAsync(string inspectionId)
+    public async Task LoadInspectionAsync(string inspectionId)
     {
         ResetNoteEditor();
 

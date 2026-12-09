@@ -48,6 +48,9 @@ namespace EmployeeManagementMAUI
             Routing.RegisterRoute(
                 nameof(Views.InspectionDetailPage),
                 typeof(Views.InspectionDetailPage));
+            Routing.RegisterRoute(
+                nameof(Views.EditInspectionPage),
+                typeof(Views.EditInspectionPage));
         }
 
         // Navigate to the last selected tab after successful authentication
