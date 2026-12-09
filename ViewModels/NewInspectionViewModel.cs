@@ -4,6 +4,7 @@ using EmployeeManagementMAUI.Repositories.Interface;
 using EmployeeManagementMAUI.ViewModels.Commands;
 using Microsoft.Maui.Media;
 using Microsoft.Maui.Storage;
+using Microsoft.Maui.Devices;
 
 namespace EmployeeManagementMAUI.ViewModels;
 
@@ -200,6 +201,14 @@ public class NewInspectionViewModel : BaseViewModel
         };
         inspection.PhotoPath = await SavePhotoPermanentlyAsync();
         await _repository.AddAsync(inspection);
+        try
+        {
+            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+        }
+        catch (FeatureNotSupportedException)
+        {
+            //not supported
+        }
 
         Saved?.Invoke(this, inspection);
     }
