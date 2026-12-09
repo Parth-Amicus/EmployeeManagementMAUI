@@ -274,3 +274,51 @@ The app now uses custom command types:
 | :--- | :--- |
 | **Without protection** | Two load operations can start close together, causing duplicate work and possible duplicate list entries if both add data. |
 | **With `AsyncRelayCommand` protection** | First tap starts loading. While loading, command `CanExecute` is false. Additional taps are ignored until loading completes. |
+
+
+# Assignment 4
+
+## 1. Inspection Photograph Permissions (Task 3)
+
+The application allows users to capture new photographs using the device camera or select existing images via the system photo picker.
+
+### Android Configuration
+* **Manifest Declaration:** Camera access is declared in `Platforms/Android/AndroidManifest.xml` using `android.permission.CAMERA`.
+* **Runtime Permissions:** Camera permission is requested dynamically at runtime when the user accesses the camera feature.
+* **Photo Picker:** Uses the modern Android photo picker via .NET MAUI's `MediaPicker`, eliminating the need for broad external storage permissions.
+* **Graceful Fallback:** If a user denies permission, the app catches `PermissionException`, displays a user-friendly alert, and allows the user to continue saving the inspection without a photo.
+
+### iOS Configuration
+* **Usage Descriptions:** Permission prompts are configured in `Platforms/iOS/Info.plist`:
+  * `NSCameraUsageDescription` explains why camera access is needed.
+  * `NSPhotoLibraryUsageDescription` explains why photo library access is needed.
+* **System Prompts:** iOS automatically displays permission dialogs when the camera or photo library is accessed for the first time.
+* **Graceful Fallback:** Denied permissions are caught via `PermissionException`, showing a clear error message while letting the user complete the inspection without an image.
+
+### Shared .NET MAUI Implementation
+* **Unified Media API:** Both platforms rely on `MediaPicker.Default.CapturePhotoAsync()` and `MediaPicker.Default.PickPhotoAsync()`.
+* **Local Storage:** Selected or captured images are copied into the application's private data directory (`FileSystem.AppDataDirectory`).
+* **Database Efficiency:** Only the local file path string is persisted in the SQLite database rather than storing raw binary blobs.
+* **Resilience:** All media operations are wrapped in exception handling to gracefully manage unsupported hardware, denied permissions, or cancelled actions without crashing.
+
+---
+
+## 2. Haptic Feedback (Task 4)
+
+The application provides tactile confirmation to the user immediately after an inspection is successfully saved.
+
+### Android Configuration
+* **Manifest Declaration:** Vibration support is enabled in `Platforms/Android/AndroidManifest.xml` via `android.permission.VIBRATE`.
+* **Hardware Dependency:** Execution relies on the device's vibration motor and system haptic settings. *(Note: Physical feedback may not be noticeable on certain emulators).*
+
+### iOS Configuration
+* **System Haptics:** Utilizes iOS's native Taptic Engine / haptic capabilities.
+* **Hardware Dependency:** Feedback behavior is governed by device hardware support and user accessibility/system settings.
+
+### Shared .NET MAUI Implementation
+* **Cross-Platform API:** Triggers feedback using a single shared call:
+  ```csharp
+  HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+  ```
+* **Execution Timing:** Haptic feedback fires strictly **after** the inspection record has been successfully committed to the database.
+* **Safe Degradation:** Wrapped in a `try-catch` block so that devices lacking haptic hardware or throwing `FeatureNotSupportedException` do not interrupt the save workflow.

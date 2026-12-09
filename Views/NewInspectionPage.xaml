@@ -74,17 +74,16 @@
                     Style="{StaticResource PrimaryButtonStyle}" />
 
                     </HorizontalStackLayout>
-
-                    <Image
-        Source="{Binding SelectedPhotoPath}"
-        HeightRequest="180"
-        Aspect="AspectFit"
-        IsVisible="{Binding SelectedPhotoPath,
-                            Converter={StaticResource ...}}" />
-
                     <Label
-        Text="{Binding PhotoErrorMessage}"
-        TextColor="Red" />
+                            Text="{Binding PhotoErrorMessage}"
+                            TextColor="Red"
+                            IsVisible="{Binding HasPhotoError}" />
+                    <Image
+                    Source="{Binding SelectedPhotoPath}"
+                    HeightRequest="180"
+                    Aspect="AspectFit"
+                    IsVisible="{Binding SelectedPhotoPath,
+                    Converter={StaticResource ...}}" />
 
                 </VerticalStackLayout>
             </VerticalStackLayout>

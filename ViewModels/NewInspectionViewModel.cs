@@ -25,6 +25,8 @@ public class NewInspectionViewModel : BaseViewModel
     private string? _selectedPhotoPath;  // preview
     private string? _photoErrorMessage;
 
+    public bool HasPhotoError => !string.IsNullOrWhiteSpace(PhotoErrorMessage);
+
     public string? SelectedPhotoPath
     {
         get => _selectedPhotoPath;
@@ -34,7 +36,13 @@ public class NewInspectionViewModel : BaseViewModel
     public string? PhotoErrorMessage
     {
         get => _photoErrorMessage;
-        set => SetProperty(ref _photoErrorMessage, value);
+        set
+        {
+            if (SetProperty(ref _photoErrorMessage, value))
+            {
+                OnPropertyChanged(nameof(HasPhotoError));
+            }
+        }
     }
 
     public AsyncRelayCommand CapturePhotoCommand { get; }
