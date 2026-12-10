@@ -32,7 +32,9 @@ jobs:
 
       # 4. Configure the Android SDK
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       # 5. Install the MAUI Android workload
       - name: Install MAUI Android workload
