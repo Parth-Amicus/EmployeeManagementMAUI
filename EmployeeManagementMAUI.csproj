@@ -123,4 +123,8 @@
 	  </MauiXaml>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <None Include=".github\workflows\android-build.yml" />
+	</ItemGroup>
+
 </Project>

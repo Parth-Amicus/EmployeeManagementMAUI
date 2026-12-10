@@ -237,3 +237,83 @@ The application is not yet confirmed ready for public store distribution.
 **Build status:** Signed Android Release APK successfully generated, signature verified, installed, and launched on an Android emulator.
 
 **Distribution status:** Store readiness remains pending the items listed above.
+
+
+## 10. GitHub Actions — Automated Android Build
+
+### Overview
+
+GitHub Actions automatically builds the Android Release APK whenever code is pushed to the GitHub repository.
+
+**Workflow file:** `.github/workflows/android-build.yml`
+
+### Workflow steps explained
+
+1. **Checkout repository:** Downloads the latest source code from GitHub using `actions/checkout@v4`.
+
+2. **Setup .NET:** Installs the .NET 10 SDK required to compile the MAUI application.
+
+3. **Setup Java:** Installs Java 21, which is required by Android build tools.
+
+4. **Setup Android SDK:** Configures the Android SDK and command-line tools on the GitHub runner.
+
+5. **Install MAUI Android workload:** Installs the workload required to build the MAUI Android application.
+
+6. **Prepare Android signing keystore:** Reads the Base64-encoded keystore from GitHub Secrets and decodes it into a temporary file on the runner.
+
+7. **Publish signed Android APK:** Executes `dotnet publish` in Release configuration, using the keystore and signing credentials to generate a signed APK.
+
+8. **Upload signed APK:** Uploads the generated APK as a GitHub Actions artifact using `actions/upload-artifact@v4`. The artifact is retained for 14 days.
+
+### GitHub Secrets Configuration
+
+The following repository secrets are required:
+
+| Secret | Purpose |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded release keystore |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore and signing key password |
+| `ANDROID_KEY_ALIAS` | Signing alias: `employee-management` |
+
+Secrets are configured under:
+
+**GitHub Repository → Settings → Secrets and variables → Actions**
+
+Signing credentials must not be committed to the repository or written directly into the workflow file.
+
+### Workflow Trigger
+
+The workflow uses:
+
+```yaml
+on:
+  push:
+```
+
+This triggers an automated build whenever code is pushed to the repository.
+
+### Downloading the APK
+
+1. Open the repository on GitHub.
+2. Navigate to the Actions tab.
+3. Select the latest Android Release Build run.
+4. Wait for the workflow to complete successfully.
+5. Download the artifact named `EmployeeManagementMAUI-Android-Release`.
+
+### Output
+
+The workflow generates:
+
+`com.companyname.employeemanagementmaui-Signed.apk`
+
+The APK is available as a downloadable artifact for 14 days.
+
+### Security Considerations
+
+- Store signing credentials in GitHub Secrets.
+- Never commit the `.jks` keystore to Git.
+- The workflow uses a temporary runner file for signing.
+- Restrict repository access and workflow permissions.
+- Test the generated APK before distributing it.
+
+**Status:** Workflow created and GitHub Secrets configured. First automated execution and artifact download are pending verification.
