@@ -26,11 +26,18 @@ public class NewInspectionViewModel : BaseViewModel
     private string? _photoErrorMessage;
 
     public bool HasPhotoError => !string.IsNullOrWhiteSpace(PhotoErrorMessage);
+    public bool HasSelectedPhoto => !string.IsNullOrWhiteSpace(SelectedPhotoPath);
 
     public string? SelectedPhotoPath
     {
         get => _selectedPhotoPath;
-        set => SetProperty(ref _selectedPhotoPath, value);
+        set
+        {
+            if (SetProperty(ref _selectedPhotoPath, value))
+            {
+                OnPropertyChanged(nameof(HasSelectedPhoto));
+            }
+        }
     }
 
     public string? PhotoErrorMessage

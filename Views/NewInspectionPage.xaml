@@ -82,8 +82,7 @@
                     Source="{Binding SelectedPhotoPath}"
                     HeightRequest="180"
                     Aspect="AspectFit"
-                    IsVisible="{Binding SelectedPhotoPath,
-                    Converter={StaticResource ...}}" />
+                    IsVisible="{Binding HasSelectedPhoto}" />
 
                 </VerticalStackLayout>
             </VerticalStackLayout>
