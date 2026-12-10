@@ -74,7 +74,6 @@ Below are the observed window lifecycle events during testing and their practica
 3. **Returning to Application:** `Resumed` ➔ `Activated`
 4. **Application Termination:** `Stopped` ➔ `Destroying`
 
-
 ### Real-World Lifecycle Use Cases
 
 | Lifecycle Event | Practical Use Case |
@@ -85,7 +84,6 @@ Below are the observed window lifecycle events during testing and their practica
 | **`Stopped`** | Save important application state and pause background work. |
 | **`Resumed`** | Refresh visible data and restart necessary operations. |
 | **`Destroying`** | Release window-specific resources and unsubscribe from events. |
-
 
 ### Safe Area Handling
 
@@ -121,7 +119,7 @@ Both implementations share the exact same underlying data layer to ensure a dire
 #### Feature Comparison
 
 | Feature | CollectionView | ListView |
-| :--- | :--- | :--- |
+|---|---|---|
 | **Item Template** | `DataTemplate` | `DataTemplate` with `ViewCell` |
 | **Layout Flexibility** | High (supports linear, grid, and custom layouts) | Limited (vertical lists only) |
 | **Virtualization** | Efficient, modern virtualization | Older virtualization implementation |
@@ -143,15 +141,13 @@ For example, `InspectionListViewModel` stores inspection records in an `Observab
 ### Experiment & Runtime Behavior
 
 | Collection Type | Runtime Behavior |
-| :--- | :--- |
+|---|---|
 | **`ObservableCollection<Inspection>`** | Raises a change notification whenever an inspection is added or removed, causing the `CollectionView` to update automatically. |
 | **`List<Inspection>`** | Does not notify the UI when items are added or removed, leaving the `CollectionView` out of sync until manually refreshed. |
 
 ### Key Takeaway
 * **`ObservableCollection<T>`** implements `INotifyCollectionChanged` and `INotifyPropertyChanged`, making it ideal for dynamic MAUI UI bindings where items are added, removed, or reset at runtime.
 * **`List<T>`** lacks change notifications and is best reserved for static data or internal logic where the UI does not need to react to collection modifications without reassigning `ItemsSource`.
-
-
 
 ## MVVM Responsibilities in EmployeeManagementMAUI
 
@@ -177,11 +173,10 @@ When the InspectionListPage is initialized, the ViewModel starts loading inspect
 
 MVVM separates application logic from the user interface. This makes the application easier to maintain, test and extend. The ViewModel can manage data and operations without directly accessing UI controls.
 
-
 ## Data Binding Reference
 
 | Control | Property | Binding | Mode | Direction |
-| :--- | :--- | :--- | :--- | :--- |
+|---|---|---|---|---|
 | **Search Entry** | `Text` | `SearchText` | `TwoWay` | View ↔ ViewModel |
 | **CollectionView** | `ItemsSource` | `FilteredInspections` | `OneWay` | ViewModel → View |
 | **ActivityIndicator** | `IsRunning` | `IsBusy` | `OneWay` | ViewModel → View |
@@ -195,15 +190,17 @@ MVVM separates application logic from the user interface. This makes the applica
 
 ## Inspection JSON Backup
 
-Use **Export** on the Inspections page to write every stored inspection to
-`inspections.json`. **Import** reads that same file and replaces the current
-inspection records, preserving their IDs. Import asks for confirmation first.
-The file is kept in the app data directory; it is not shown in a file picker
-and is not automatically shared with other apps.
+Use **Export** on the Inspections page to write every stored inspection to `inspections.json`. **Import** reads that same file and replaces the current inspection records, preserving their IDs. Import asks for confirmation first.
 
-The app constructs its path at runtime with
-`Path.Combine(FileSystem.AppDataDirectory, "inspections.json")`. The concrete
-path is platform- and installation-specific:
+The file is kept in the app data directory; it is not shown in a file picker and is not automatically shared with other apps.
+
+The app constructs its path at runtime with:
+
+```csharp
+Path.Combine(FileSystem.AppDataDirectory, "inspections.json")
+```
+
+The concrete path is platform- and installation-specific:
 
 | Platform | `FileSystem.AppDataDirectory` | Access |
 |---|---|---|
@@ -212,10 +209,7 @@ path is platform- and installation-specific:
 | Mac Catalyst | The app container's `Library` directory. | Private to this app's container; access is available to this app and system-level backup tools. |
 | Windows | The app's `LocalFolder` application-data directory. | Stored in the current user's app data area; available to the app and the OS/user account, not exposed to other apps by this feature. Packaged Windows apps may virtualize the physical path. |
 
-Use the runtime `FileSystem.AppDataDirectory` value rather than hard-coding
-these locations. On Apple platforms, the container path can change between
-installations or builds. See [Microsoft's .NET MAUI file-system documentation](https://learn.microsoft.com/dotnet/maui/platform-integration/storage/file-system-helpers)
-for platform implementation details.
+Use the runtime `FileSystem.AppDataDirectory` value rather than hard-coding these locations. On Apple platforms, the container path can change between installations or builds. See [Microsoft's .NET MAUI file-system documentation](https://learn.microsoft.com/dotnet/maui/platform-integration/storage/file-system-helpers) for platform implementation details.
 
 ---
 
@@ -231,14 +225,14 @@ for platform implementation details.
 The application uses URI-based navigation through `Shell.Current.GoToAsync(...)`. The registered and shell-defined routes are:
 
 | Route | Page | Parameters |
-| :--- | :--- | :--- |
+|---|---|---|
 | `login` | `LoginPage` | None |
 | `//dashboard` | `DashboardPage` | None |
 | `//inspections` | `InspectionListPage` | None |
 | `//profile` | `InspectorProfilePage` | None |
 | `InspectionDetailPage?inspectionId={id}` | `InspectionDetailPage` | `inspectionId`: integer ID of the selected inspection |
 
-`InspectionDetailPage` is registered in `AppShell.xaml.cs` with `Routing.RegisterRoute(...)`. The `InspectionDetailViewModel` receives `inspectionId` through the `QueryProperty` attribute and loads the matching inspection from `InspectionService`.
+`InspectionDetailPage` is registered in `AppShell.xaml.cs` with `Routing.RegisterRoute(...)`. The `InspectionDetailViewModel` receives `inspectionId` through navigation query handling and loads the matching inspection from the repository.
 
 ### Why Shell Routes Were Used
 
@@ -264,17 +258,16 @@ The app now uses custom command types:
 ### What Happens If User Taps Login Twice Quickly?
 
 | Scenario | Runtime Result |
-| :--- | :--- |
+|---|---|
 | **Without protection** (`Command(async () => ...)`) | Both taps can queue execution. The login logic may run twice, and navigation can be triggered multiple times almost simultaneously. |
 | **With `AsyncRelayCommand` protection** | First tap starts login and marks command as executing. During execution, `CanExecute` becomes false, so the second tap is ignored. Only one login flow runs and only one navigation attempt is made. |
 
 ### What Happens If User Taps Reload Inspections Twice Quickly?
 
 | Scenario | Runtime Result |
-| :--- | :--- |
+|---|---|
 | **Without protection** | Two load operations can start close together, causing duplicate work and possible duplicate list entries if both add data. |
 | **With `AsyncRelayCommand` protection** | First tap starts loading. While loading, command `CanExecute` is false. Additional taps are ignored until loading completes. |
-
 
 # Assignment 4
 
@@ -322,3 +315,467 @@ The application provides tactile confirmation to the user immediately after an i
   ```
 * **Execution Timing:** Haptic feedback fires strictly **after** the inspection record has been successfully committed to the database.
 * **Safe Degradation:** Wrapped in a `try-catch` block so that devices lacking haptic hardware or throwing `FeatureNotSupportedException` do not interrupt the save workflow.
+
+---
+
+# Current Application Implementation
+
+This section documents the additional functionality implemented as the application evolved beyond the original MVVM and UI exercises.
+
+## 1. Offline-First Data Architecture
+
+The application uses SQLite as its local data store and a remote HTTP API as the server data source.
+
+The offline-first approach allows users to access locally stored inspection records even when the device has no internet connection.
+
+### Data Flow
+
+1. The application loads inspection records from the local SQLite database.
+2. The UI displays the locally available records without waiting for the network.
+3. A background refresh attempts to retrieve the latest records from the API.
+4. API records are mapped to application models.
+5. The repository merges remote records into SQLite.
+6. Local records with pending changes are protected from being overwritten by server data.
+
+### Why SQLite Is Used
+
+SQLite provides a lightweight relational database that runs locally on the device. It does not require a separate database server for local storage.
+
+The database is created in:
+
+```csharp
+FileSystem.AppDataDirectory
+```
+
+The current database filename is:
+
+```text
+EmployeeManagement.db3
+```
+
+The SQLite repository initializes the database and creates the required tables for inspections and notes.
+
+### Inspection Synchronization Properties
+
+The `Inspection` model includes synchronization-related properties:
+
+| Property | Purpose |
+|---|---|
+| `Id` | Local SQLite primary key. |
+| `ApiId` | Identifier associated with the remote API record. |
+| `PendingSync` | Indicates whether local changes still need to be synchronized. |
+| `PhotoPath` | Stores the local path to an inspection photograph. |
+
+The repository uses the local ID for SQLite operations and the API ID to associate records with the remote service.
+
+### Preserving Local Changes
+
+When remote data is merged into SQLite, records marked as pending synchronization are not overwritten by the API response. The merge also preserves the locally stored photograph path.
+
+This prevents a background refresh from unintentionally replacing unsynchronized local work or removing a local photo reference.
+
+## 2. Repository Pattern
+
+The application uses an inspection repository abstraction to separate data access from the ViewModels.
+
+The main repository registration is:
+
+```csharp
+builder.Services.AddSingleton<IInspectionRepository, SQLiteInspectionRepository>();
+```
+
+The `IInspectionRepository` abstraction allows the application to use different data implementations without changing the ViewModels that depend on it.
+
+| Component | Responsibility |
+|---|---|
+| `IInspectionRepository` | Defines the inspection data operations. |
+| `SQLiteInspectionRepository` | Performs persistent local database operations. |
+| `InMemoryInspectionRepository` | Provides an in-memory implementation that can be useful for isolated testing. |
+
+The SQLite repository is registered as a singleton so the application uses a shared repository and database initialization lifecycle rather than creating independent repository instances that could compete for database access.
+
+## 3. Remote API Integration
+
+The application communicates with a mock REST API using `HttpClient`.
+
+The API service is registered using the .NET dependency injection HTTP client factory:
+
+```csharp
+builder.Services.AddHttpClient<IApiService, ApiService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+```
+
+### API Configuration
+
+The API base address depends on the target platform:
+
+| Environment | Base address |
+|---|---|
+| Android emulator | `http://10.0.2.2:3000/` |
+| Windows or other local development target | `http://localhost:3000/` |
+
+The Android emulator uses `10.0.2.2` to reach the development machine's localhost.
+
+The mock API can be started from the folder containing `db.json` using:
+
+```bash
+npx json-server db.json --host 0.0.0.0 --port 3000
+```
+
+The `0.0.0.0` host setting allows the development server to accept connections from outside the local loopback interface, including the Android emulator.
+
+**Development note:** The current mock API uses HTTP for local development. Cleartext HTTP should not be treated as a production transport configuration. A production API should use HTTPS.
+
+### DTO Mapping
+
+The application separates API data-transfer objects from its internal application model.
+
+`InspectionDto` represents the API-facing data structure. `InspectionMappingService` maps between `InspectionDto` and `Inspection`.
+
+This separation prevents the application model from being tightly coupled to the exact structure of the remote API.
+
+### API Error Handling and Retry Policy
+
+The API service uses a defined error-handling approach:
+
+* GET requests can be retried once for network failures, timeouts, and server-side 5xx responses.
+* Client-side 4xx responses are not automatically retried.
+* POST and PUT requests are not automatically retried because the first request may have reached the server even if the client did not receive its response.
+* API failures are represented using `ApiException` and handled to provide understandable feedback to the application.
+
+This avoids blindly repeating operations that could create duplicate records or produce uncertain server-side results.
+
+## 4. Background Synchronization
+
+`InspectionSyncService` coordinates synchronization between local SQLite data and the remote API.
+
+The service is registered as a transient dependency:
+
+```csharp
+builder.Services.AddTransient<InspectionSyncService>();
+```
+
+The application also uses `ConnectivityService` to observe network availability.
+
+The synchronization process is designed to:
+
+1. Identify locally stored records that need synchronization.
+2. Send pending local changes to the API when connectivity is available.
+3. Update synchronization state after successful operations.
+4. Refresh remote records and merge them into the local database.
+5. Preserve local pending changes during remote merges.
+
+The application uses connectivity-change notifications to trigger synchronization when the network becomes available.
+
+**Important:** The mock API is a development service. A production deployment would require a reliable hosted backend, authentication, and a more comprehensive synchronization strategy.
+
+## 5. Local Authentication
+
+The application currently implements local, simulated authentication rather than a real server-based authentication system.
+
+`IAuthenticationService` is responsible for the local sign-in and sign-out flow.
+
+### Session Handling
+
+* The application checks for a previously saved session during startup.
+* Session information is stored using .NET MAUI `SecureStorage`.
+* The saved session is checked before restoring the signed-in application route.
+* The login page can restore the previously saved email address.
+* The logout action clears the stored session and returns the user to the login flow.
+
+The current token is simulated locally. It is not issued or validated by a real identity provider or authentication API.
+
+**Production consideration:** A real deployment should use a trusted identity provider or backend authentication service, server-issued tokens, secure token refresh, and appropriate authorization checks.
+
+## 6. Dependency Injection
+
+The application configures services and pages in `MauiProgram.cs`.
+
+Dependency injection allows classes to receive the services they require instead of constructing those dependencies themselves.
+
+The current registrations include:
+
+| Service or component | Lifetime | Purpose |
+|---|---|---|
+| `IInspectionRepository` / `SQLiteInspectionRepository` | Singleton | Shared local inspection data access. |
+| `InspectionBackupService` | Singleton | Inspection JSON export and import. |
+| `IAuthenticationService` | Singleton | Local authentication and session handling. |
+| `ConnectivityService` | Singleton | Network connectivity observation. |
+| `InspectionSyncService` | Transient | Synchronization operations. |
+| `InspectionMappingService` | Singleton | DTO and model mapping. |
+| `IApiService` / `ApiService` | HTTP client registration | Remote API communication. |
+| `AppShell` | Singleton | Main application navigation structure. |
+| Pages and ViewModels | Transient | Separate page and presentation instances. |
+
+The application uses singleton and transient lifetimes according to the responsibilities and expected usage of each dependency. It does not use scoped lifetimes for its MAUI page and service registrations.
+
+## 7. Inspection Notes
+
+The application supports notes associated with inspection records.
+
+Notes are stored in a separate SQLite table rather than being held only in the page's temporary UI state.
+
+This allows notes to remain available after the application is closed and reopened.
+
+The inspection detail workflow provides the interface for viewing and managing the associated notes.
+
+## 8. Logging and Diagnostics
+
+The application includes logging and diagnostic functionality to help investigate issues during development and testing.
+
+### Application Logging
+
+The application uses .NET logging through `ILogger<T>`.
+
+A custom `FileLoggerProvider` writes application log messages to:
+
+```csharp
+Path.Combine(FileSystem.AppDataDirectory, "Logs", "app.log")
+```
+
+The application also logs startup information and important diagnostic events.
+
+### Global Exception Handling
+
+The application registers handlers for:
+
+* `AppDomain.CurrentDomain.UnhandledException`
+* `TaskScheduler.UnobservedTaskException`
+
+These handlers record unexpected exceptions for diagnostic purposes.
+
+The unobserved task exception handler marks the exception as observed after logging it.
+
+**Limitation:** Logging an unhandled exception does not guarantee that the application can recover safely. The handlers are diagnostic safeguards, not a replacement for handling expected failures within individual operations.
+
+### Diagnostics Page
+
+The Diagnostics page displays useful application and environment information, including:
+
+* Application and build information.
+* Platform and operating-system information.
+* Network connectivity status.
+* SQLite database path.
+* Application log path.
+
+The page is intended to make development and troubleshooting easier without requiring the user to locate internal application files manually.
+
+## 9. Performance Observations
+
+The application uses timing measurements to observe the performance of selected operations.
+
+The following values are development observations from the tested environment, not guaranteed performance benchmarks:
+
+| Operation | Observed time |
+|---|---:|
+| SQLite load | Approximately 41 ms |
+| Search | Approximately 38 ms |
+| Local refresh | Approximately 73 ms |
+| API refresh after merge optimization | Approximately 1,238 ms |
+
+An earlier merge measurement involving approximately 599 records improved from about 599 ms to about 139 ms after optimization.
+
+These measurements were collected using elapsed-time instrumentation such as `Stopwatch`. They are not results from a dedicated profiling or benchmarking suite.
+
+Performance can vary depending on device hardware, database size, API response time, and network conditions.
+
+## 10. Android Release Build
+
+The Android application can be published as a Release APK using the .NET CLI.
+
+From the project directory, run:
+
+```powershell
+dotnet publish .\EmployeeManagementMAUI.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+```
+
+The command above illustrates the Release APK build configuration without including signing credentials.
+
+### Signed Release APK
+
+The project has also been configured for signed Android Release builds using a private Android keystore.
+
+The signing keystore is stored outside the source repository. Passwords are supplied through environment variables rather than being written directly into the project file or committed to source control.
+
+The signed APK is generated in:
+
+```text
+bin\Release\net10.0-android\publish\
+```
+
+The generated signed APK can be verified using Android's `apksigner` tool:
+
+```powershell
+& "C:\Program Files (x86)\Android\android-sdk\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs ".\bin\Release\net10.0-android\publish\com.companyname.employeemanagementmaui-Signed.apk"
+```
+
+A successful verification confirms that the APK signature can be validated. It does not by itself establish that the application has passed all release-readiness or store-submission requirements.
+
+### Installing the APK on an Android Emulator
+
+If `adb` is not available in the terminal PATH, use its full SDK path:
+
+```powershell
+& "C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe" devices
+```
+
+Install the APK:
+
+```powershell
+& "C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe" install -r ".\bin\Release\net10.0-android\publish\com.companyname.employeemanagementmaui-Signed.apk"
+```
+
+Launch the application:
+
+```powershell
+& "C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe" shell monkey -p com.companyname.employeemanagementmaui 1
+```
+
+### Signing Security
+
+* Do not commit the `.jks` keystore file to Git.
+* Do not commit signing passwords.
+* Keep a secure backup of the keystore and its credentials.
+* Losing the keystore can prevent future updates from being signed with the same signing identity.
+* Use protected repository secrets for automated signing.
+
+## 11. GitHub Actions — Automated Android Build
+
+The repository includes a GitHub Actions workflow at:
+
+```text
+.github/workflows/android-build.yml
+```
+
+The workflow is configured to run on every push to the repository.
+
+It builds the Android application in Release mode, signs the APK using repository secrets, and uploads the generated APK as a workflow artifact.
+
+### Workflow Steps Explained
+
+1. **Checkout repository**
+
+   Uses `actions/checkout@v4` to download the repository source code into the GitHub Actions runner.
+
+2. **Setup .NET**
+
+   Uses `actions/setup-dotnet@v4` to install the .NET 10 SDK required by the MAUI project.
+
+3. **Setup Java**
+
+   Uses `actions/setup-java@v4` to configure Java 21, which is required by the Android build toolchain.
+
+4. **Setup Android SDK**
+
+   Uses `android-actions/setup-android@v3` to configure the Android SDK on the runner.
+
+5. **Install MAUI Android workload**
+
+   Runs:
+
+   ```bash
+   dotnet workload install maui-android
+   ```
+
+   This installs the MAUI Android workload required to compile the Android target.
+
+6. **Prepare Android signing keystore**
+
+   Reads the Base64-encoded keystore from a GitHub repository secret and decodes it into a temporary file on the runner.
+
+   The keystore is not stored in the repository.
+
+7. **Publish signed Android APK**
+
+   Runs `dotnet publish` with the Android target framework and Release configuration. Signing values are supplied through GitHub repository secrets.
+
+8. **Upload signed APK**
+
+   Uses `actions/upload-artifact@v4` to upload the generated signed APK so it can be downloaded from the completed workflow run.
+
+### Required GitHub Repository Secrets
+
+The workflow expects the following repository secrets:
+
+| Secret | Purpose |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded contents of the Android signing keystore. |
+| `ANDROID_KEYSTORE_PASSWORD` | Password used for the keystore and signing key in the current configuration. |
+| `ANDROID_KEY_ALIAS` | Alias identifying the signing key inside the keystore. |
+
+Secrets should be configured through the repository's **Settings → Secrets and variables → Actions** page.
+
+Never place the actual keystore, password, or Base64-encoded keystore content directly in the workflow file.
+
+### Downloading the Build Artifact
+
+After a successful workflow run:
+
+1. Open the repository on GitHub.
+2. Select the **Actions** tab.
+3. Open the latest Android Release Build run.
+4. Locate the **Artifacts** section.
+5. Download `EmployeeManagementMAUI-Android-Release`.
+
+The downloaded artifact contains the signed APK produced by the workflow.
+
+**Verification status:** The workflow file and required repository secrets have been configured. The first pushed workflow run and successful artifact upload still need to be confirmed before treating automated builds as verified.
+
+---
+
+## 12. Testing Status and Known Limitations
+
+The application has been exercised on an Android emulator, including inspection navigation and the main inspection workflows.
+
+### Tested Areas
+
+* Application launch and login flow.
+* Inspection list display.
+* Inspection search and status filtering.
+* Inspection detail navigation.
+* Switching between the main Shell tabs.
+* Creating and editing inspections.
+* Adding and retaining notes after restarting the application.
+* Capturing or selecting inspection photographs and retaining their local paths.
+* Android Release APK installation and launch.
+* APK signature verification.
+
+### Areas Requiring Further Verification
+
+* Full offline operation followed by synchronization after connectivity is restored should be tested as a complete repeatable scenario.
+* Automated unit-test coverage is not yet complete.
+* The GitHub Actions workflow requires a successful pushed run and artifact download to confirm end-to-end CI operation.
+* iOS signing, archive creation, and device testing require a Mac with Xcode and the appropriate Apple Developer signing configuration.
+* Production deployment requires a real backend and authentication provider instead of the current mock API and local simulated authentication.
+
+### Current Development Limitations
+
+The application is a learning and development project. The mock JSON Server backend is intended for local testing, not production use.
+
+Before production deployment, the application would need additional work in areas such as backend security, authentication, authorization, synchronization conflict handling, automated testing, release configuration, and platform-specific verification.
+
+---
+
+## 13. Related Project Documentation
+
+The repository contains additional documentation describing the application's implementation and development decisions:
+
+| File | Purpose |
+|---|---|
+| `README.md` | Project overview, architecture concepts, features, and development notes. |
+| `ARCHITECTURE.md` | Application layers, dependencies, and data flow. |
+| `DECISIONS.md` | Technical decisions and reasons behind the chosen implementation. |
+| `BUILD.md` | Local build, signing, APK verification, and GitHub Actions instructions. |
+| `SELF-AUDIT.md` | Current implementation review, known limitations, and improvement areas. |
+
+---
+
+## Conclusion
+
+EmployeeManagementMAUI demonstrates the development of a cross-platform application using .NET MAUI and MVVM.
+
+The project covers XAML-based UI development, data binding, observable collections, Shell navigation, dependency injection, local SQLite persistence, offline-first data handling, remote API integration, synchronization, media handling, haptic feedback, logging, diagnostics, Android signing, and automated build configuration.
+
+The application has evolved from an initial inspection-list exercise into a more complete employee inspection management application, while retaining the original learning notes and implementation comparisons documented above.
