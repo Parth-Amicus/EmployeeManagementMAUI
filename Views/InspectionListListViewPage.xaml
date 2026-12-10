@@ -26,7 +26,7 @@
                   BackgroundColor="Transparent">
 
             <ListView.ItemTemplate>
-                <DataTemplate x:DataType="models:InspectionItem">
+                <DataTemplate x:DataType="models:Inspection">
 
                     <Grid Padding="{StaticResource SpacingSmall}"
                           Margin="0,0,0,0">
