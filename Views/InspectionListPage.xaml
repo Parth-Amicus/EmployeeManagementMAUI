@@ -165,7 +165,7 @@
         StrokeThickness="1"
         StrokeShape="RoundRectangle 24"
         Padding="14,0"
-        Margin="{StaticResource SearchBarMargin}"
+        Margin="16,8"
         HeightRequest="48">
 
                 <Border.Shadow>
